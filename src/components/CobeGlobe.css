@@ -2,8 +2,7 @@
 .cobe-globe:active { cursor: grabbing; }
 .cobe-globe__canvas { display: block; width: 100%; height: 100%; outline: none; }
 .cobe-globe__canvas:focus-visible { border-radius: 50%; outline: 2px solid var(--accent-primary); outline-offset: 3px; }
-.cobe-globe__status, .cobe-globe__fallback-notice { position: absolute; inset: 50% auto auto 50%; width: max-content; max-width: 22rem; margin: 0; color: #62615e; font-size: .82rem; text-align: center; transform: translate(-50%, -50%); }
-.cobe-globe__fallback-notice { padding: .8rem 1rem; border: 1px solid rgba(23, 23, 22, .14); border-radius: 12px; background: #fffefa; box-shadow: 0 12px 26px rgba(29, 27, 22, .09); }
+.cobe-globe__status { position: absolute; inset: 50% auto auto 50%; width: max-content; max-width: 22rem; margin: 0; color: #62615e; font-size: .82rem; text-align: center; transform: translate(-50%, -50%); }
 
 .cobe-globe__marker { position: absolute; z-index: 1; left: var(--fallback-left); top: var(--fallback-top); translate: -50% -50%; transition: opacity 140ms ease; }
 .cobe-globe__marker.is-open { z-index: 2; }
@@ -25,11 +24,17 @@
 @keyframes cobe-popover-in { from { opacity: 0; transform: translateX(-50%) translateY(3px); } to { opacity: 1; transform: translateX(-50%); } }
 
 .cobe-globe__fallback-links { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.cobe-globe__fallback-links.is-visible { position: absolute; inset: auto 0 0; display: grid; width: auto; height: auto; max-height: 70%; overflow: auto; padding: 1rem; border-radius: 14px; background: #fffefa; clip: auto; white-space: normal; }
-.cobe-globe__fallback-links.is-visible a + a { border-top: 1px solid rgba(23, 23, 22, .1); }
+
+/* Globo estático: se muestra si el navegador no permite WebGL o la GPU falla. */
+.cobe-globe.is-static { cursor: default; }
+.cobe-globe__static { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; }
+.cobe-globe__static-square { position: relative; width: min(100cqw, 100cqh); aspect-ratio: 1; }
+.cobe-globe__poster { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; animation: cobe-poster-in 320ms ease both; }
+.cobe-globe__marker--static { translate: -50% -50%; }
+@keyframes cobe-poster-in { from { opacity: 0; } to { opacity: 1; } }
 
 @supports (position-anchor: --cobe-marker) {
-  .cobe-globe__marker { left: anchor(center); top: anchor(center); }
+  .cobe-globe__marker:not(.cobe-globe__marker--static) { left: anchor(center); top: anchor(center); }
 }
 
 @media (max-width: 767.98px) {

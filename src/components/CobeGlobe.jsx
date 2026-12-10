@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import createGlobe from 'cobe'
+import globePoster from '../assets/images/globe-poster.svg'
 import './CobeGlobe.css'
 
 const MARKERS = [
@@ -11,6 +12,8 @@ const MARKERS = [
 
 const INITIAL_VIEW = { phi: 0, theta: .23 }
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+// Radio del globo dentro del lienzo (cobe dibuja la esfera al 80 % del alto).
+const GLOBE_RADIUS = 40
 
 function projectMarker([latitude, longitude], { phi, theta }) {
   const lat = latitude * Math.PI / 180
@@ -40,7 +43,11 @@ function CobeGlobe({ t }) {
   const [view, setView] = useState(INITIAL_VIEW)
   const [openLocation, setOpenLocation] = useState(null)
   const [status, setStatus] = useState('loading')
+  // Se incrementa para volver a crear el globo cuando el navegador restaura WebGL.
+  const [attempt, setAttempt] = useState(0)
 
+  // Posiciones fijas de los marcadores sobre la imagen estática (vista inicial).
+  const staticMarkers = useMemo(() => MARKERS.map(marker => ({ ...marker, projection: projectMarker(marker.coordinates, INITIAL_VIEW) })), [])
   const projectedMarkers = useMemo(() => MARKERS.map(marker => ({ ...marker, projection: projectMarker(marker.coordinates, view) })), [view])
 
   const draw = nextView => {
@@ -71,10 +78,22 @@ function CobeGlobe({ t }) {
     const canvas = canvasRef.current
     if (!canvas) return undefined
     const context = canvas.getContext('webgl2') || canvas.getContext('webgl')
-    if (!context) {
+    if (!context || context.isContextLost?.()) {
       setStatus('fallback')
       return undefined
     }
+
+    // Si la GPU falla mientras el sitio está abierto, mostramos el globo estático.
+    const onContextLost = event => {
+      event.preventDefault()
+      setStatus('fallback')
+    }
+    const onContextRestored = () => {
+      setStatus('loading')
+      setAttempt(current => current + 1)
+    }
+    canvas.addEventListener('webglcontextlost', onContextLost)
+    canvas.addEventListener('webglcontextrestored', onContextRestored)
 
     const resize = () => {
       const { width, height } = canvas.getBoundingClientRect()
@@ -83,38 +102,49 @@ function CobeGlobe({ t }) {
     }
     const { width, height } = canvas.getBoundingClientRect()
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
-    const globe = createGlobe(canvas, {
-      devicePixelRatio: pixelRatio,
-      width: width || 480,
-      height: height || 480,
-      phi: viewRef.current.phi,
-      theta: viewRef.current.theta,
-      dark: 0,
-      diffuse: 1.15,
-      mapSamples: 12000,
-      mapBrightness: 4.2,
-      mapBaseBrightness: .03,
-      baseColor: [.97, .965, .94],
-      markerColor: [.09, .09, .085],
-      glowColor: [.92, .91, .88],
-      markerElevation: .018,
-      markers: MARKERS.map(marker => ({ id: marker.id, location: marker.coordinates, size: .026 })),
-    })
-    globeRef.current = globe
-    resize()
-    const observer = new ResizeObserver(resize)
-    observer.observe(canvas)
-    setStatus('ready')
+    let globe
+    try {
+      globe = createGlobe(canvas, {
+        devicePixelRatio: pixelRatio,
+        width: width || 480,
+        height: height || 480,
+        phi: viewRef.current.phi,
+        theta: viewRef.current.theta,
+        dark: 0,
+        diffuse: 1.15,
+        mapSamples: 12000,
+        mapBrightness: 4.2,
+        mapBaseBrightness: .03,
+        baseColor: [.97, .965, .94],
+        markerColor: [.09, .09, .085],
+        glowColor: [.92, .91, .88],
+        markerElevation: .018,
+        markers: MARKERS.map(marker => ({ id: marker.id, location: marker.coordinates, size: .026 })),
+      })
+    } catch {
+      globe = null
+    }
+    const isReady = Boolean(globe)
+    globeRef.current = globe ?? null
+    let observer = null
+    if (isReady) {
+      resize()
+      observer = new ResizeObserver(resize)
+      observer.observe(canvas)
+    }
+    setStatus(isReady ? 'ready' : 'fallback')
 
     return () => {
-      observer.disconnect()
+      canvas.removeEventListener('webglcontextlost', onContextLost)
+      canvas.removeEventListener('webglcontextrestored', onContextRestored)
+      observer?.disconnect()
       cancelAnimationFrame(drawFrame.current)
       cancelAnimationFrame(inertiaFrame.current)
       clearTimeout(closeTimer.current)
-      globe.destroy()
+      globe?.destroy()
       globeRef.current = null
     }
-  }, [])
+  }, [attempt])
 
   useEffect(() => {
     const closeOnOutsidePress = event => {
@@ -140,6 +170,7 @@ function CobeGlobe({ t }) {
   }, [])
 
   const startDrag = event => {
+    if (status !== 'ready') return
     if (event.button !== undefined && event.button !== 0) return
     cancelAnimationFrame(inertiaFrame.current)
     dragRef.current = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, lastTime: event.timeStamp, moved: false, verticalScroll: false, pointerType: event.pointerType, startView: viewRef.current, velocity: { x: 0, y: 0 } }
@@ -194,6 +225,7 @@ function CobeGlobe({ t }) {
   }
 
   const moveWithKeyboard = event => {
+    if (status !== 'ready') return
     const directions = { ArrowLeft: [-.16, 0], ArrowRight: [.16, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }
     if (!directions[event.key]) return
     event.preventDefault()
@@ -201,27 +233,38 @@ function CobeGlobe({ t }) {
     draw({ phi: viewRef.current.phi + phi, theta: clamp(viewRef.current.theta + theta, -.78, .78) })
   }
 
-  return <div ref={rootRef} className={`cobe-globe${status === 'ready' ? ' is-ready' : ''}`} aria-busy={status === 'loading'} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag} onPointerLeave={event => { if (event.pointerType === 'mouse') finishDrag(event) }} onKeyDown={moveWithKeyboard}>
-    <canvas ref={canvasRef} className="cobe-globe__canvas" aria-label={t('Globo con ubicaciones de experiencia profesional')} aria-description={t('Arrastra para rotar')} tabIndex="0" />
+  const renderMarker = (marker, markerStyle, extraClass = '') => {
+    const isOpen = openLocation === marker.id
+    return <div key={marker.id} className={`cobe-globe__marker${extraClass}${isOpen ? ' is-open' : ''}`} style={markerStyle} onPointerEnter={() => { cancelScheduledClose(); setOpenLocation(marker.id) }} onPointerLeave={scheduleClose} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) scheduleClose() }}>
+      <button type="button" className="cobe-globe__hitbox" aria-label={`${t('Ver empresas en')} ${t(marker.label)}`} aria-expanded={isOpen} onFocus={() => { cancelScheduledClose(); setOpenLocation(marker.id) }} onClick={event => toggleMarker(event, marker.id)}><span className="cobe-globe__dot" /></button>
+      {isOpen && <div className="cobe-globe__popover" role="dialog" aria-label={`${t('Empresas en')} ${t(marker.label)}`} onPointerEnter={cancelScheduledClose} onPointerLeave={scheduleClose}><p>{t(marker.label)}</p>{marker.companies.map(company => <a key={company.name} href={company.url} target="_blank" rel="noopener noreferrer" onClick={closePopover}>{company.name}<ExternalIcon /></a>)}</div>}
+    </div>
+  }
+
+  return <div ref={rootRef} className={`cobe-globe${status === 'ready' ? ' is-ready' : ''}${status === 'fallback' ? ' is-static' : ''}`} aria-busy={status === 'loading'} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag} onPointerLeave={event => { if (event.pointerType === 'mouse') finishDrag(event) }} onKeyDown={moveWithKeyboard}>
+    <canvas ref={canvasRef} className="cobe-globe__canvas" aria-label={t('Globo con ubicaciones de experiencia profesional')} aria-description={t('Arrastra para rotar')} tabIndex={status === 'fallback' ? -1 : 0} hidden={status === 'fallback'} />
     {status === 'loading' && <p className="cobe-globe__status" role="status">{t('Cargando globo interactivo')}</p>}
-    {status === 'fallback' && <p className="cobe-globe__fallback-notice" role="status">{t('El globo interactivo no está disponible. Explora las empresas mediante los enlaces.')}</p>}
     {status === 'ready' && projectedMarkers.map(marker => {
       const { projection } = marker
-      const markerStyle = {
+      return renderMarker(marker, {
         '--fallback-left': `${projection.x * 100}%`,
         '--fallback-top': `${projection.y * 100}%`,
         '--fallback-visible': projection.visible ? 1 : 0,
         positionAnchor: `--cobe-${marker.id}`,
         opacity: `var(--cobe-visible-${marker.id}, var(--fallback-visible))`,
         pointerEvents: projection.visible ? 'auto' : 'none',
-      }
-      const isOpen = openLocation === marker.id
-      return <div key={marker.id} className={`cobe-globe__marker${isOpen ? ' is-open' : ''}`} style={markerStyle} onPointerEnter={() => { cancelScheduledClose(); setOpenLocation(marker.id) }} onPointerLeave={scheduleClose} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) scheduleClose() }}>
-        <button type="button" className="cobe-globe__hitbox" aria-label={`${t('Ver empresas en')} ${t(marker.label)}`} aria-expanded={isOpen} onFocus={() => { cancelScheduledClose(); setOpenLocation(marker.id) }} onClick={event => toggleMarker(event, marker.id)}><span className="cobe-globe__dot" /></button>
-        {isOpen && <div className="cobe-globe__popover" role="dialog" aria-label={`${t('Empresas en')} ${t(marker.label)}`} onPointerEnter={cancelScheduledClose} onPointerLeave={scheduleClose}><p>{t(marker.label)}</p>{marker.companies.map(company => <a key={company.name} href={company.url} target="_blank" rel="noopener noreferrer" onClick={closePopover}>{company.name}<ExternalIcon /></a>)}</div>}
-      </div>
+      })
     })}
-    <nav className={`cobe-globe__fallback-links${status === 'fallback' ? ' is-visible' : ''}`} aria-label={t('Enlaces de empresas')}>
+    {status === 'fallback' && <div className="cobe-globe__static">
+      <div className="cobe-globe__static-square">
+        <img className="cobe-globe__poster" src={globePoster} alt="" width="1000" height="1000" decoding="async" draggable="false" />
+        {staticMarkers.filter(marker => marker.projection.visible).map(marker => renderMarker(marker, {
+          left: `${50 + (marker.projection.x * 2 - 1) * GLOBE_RADIUS}%`,
+          top: `${50 + (marker.projection.y * 2 - 1) * GLOBE_RADIUS}%`,
+        }, ' cobe-globe__marker--static'))}
+      </div>
+    </div>}
+    <nav className="cobe-globe__fallback-links" aria-label={t('Enlaces de empresas')}>
       {MARKERS.flatMap(marker => marker.companies.map(company => <a key={`${marker.id}-${company.name}`} href={company.url} target="_blank" rel="noopener noreferrer">{company.name} — {t(marker.label)}<ExternalIcon /></a>))}
     </nav>
   </div>
