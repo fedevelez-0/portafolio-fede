@@ -24,7 +24,7 @@ function Icon({ name }) {
 
 function SectionHeader({ id, label, title, intro }) {
   return (
-    <header className="hiw-section__header">
+    <header className="hiw-section__header" data-reveal>
       <p className="section-label section-label--section">{label}</p>
       <h2 id={id} className="hiw-section__title">{title}</h2>
       {intro && <p className="hiw-section__intro">{intro}</p>}
@@ -181,7 +181,7 @@ function HowIWork() {
           </ol>
         </nav>
 
-        <header className="hiw-hero">
+        <header className="hiw-hero" data-reveal>
           <p className="section-label section-label--section">{hero.label}</p>
           <h1 className="hiw-hero__title">{hero.title}</h1>
           <p className="hiw-hero__intro">{hero.intro}</p>
@@ -195,10 +195,10 @@ function HowIWork() {
         <section className="hiw-section section-anchor" id="que-construyo" aria-labelledby="hiw-build-title">
           <SectionHeader id="hiw-build-title" label={build.label} title={build.title} />
           <ul className="hiw-build">
-            {howIWorkContent.shared.build.map(({ id, icon }) => {
+            {howIWorkContent.shared.build.map(({ id, icon }, index) => {
               const item = build.items[id]
               return (
-                <li key={id} className="hiw-build__card">
+                <li key={id} className="hiw-build__card" data-reveal style={{ '--reveal-delay': `${index * 60}ms` }}>
                   <div className="hiw-build__head"><Icon name={icon} /><h3>{item.title}</h3></div>
                   <p>{item.text}</p>
                   <span className="hiw-build__example">{item.example}</span>
@@ -210,7 +210,7 @@ function HowIWork() {
 
         <section className="hiw-section section-anchor" id="proceso" aria-labelledby="hiw-process-title">
           <SectionHeader id="hiw-process-title" label={process.label} title={process.title} intro={process.intro} />
-          <ol className="hiw-flow">
+          <ol className="hiw-flow" data-reveal>
             <li className="hiw-flow__item hiw-flow__item--start">
               <span className="hiw-flow__step" aria-hidden="true">1</span>
               <h3>{process.start.title}</h3>
@@ -244,8 +244,8 @@ function HowIWork() {
         <section className="hiw-section section-anchor" id="auditorias" aria-labelledby="hiw-audit-title">
           <SectionHeader id="hiw-audit-title" label={audit.label} title={audit.title} />
           <ol className="hiw-layers">
-            {audit.layers.map(layer => (
-              <li key={layer.step} className="hiw-layers__item">
+            {audit.layers.map((layer, index) => (
+              <li key={layer.step} className="hiw-layers__item" data-reveal style={{ '--reveal-delay': `${index * 60}ms` }}>
                 <span className="hiw-layers__step" aria-hidden="true">{layer.step}</span>
                 <h3>{layer.title}</h3>
                 <p>{layer.text}</p>
@@ -254,7 +254,7 @@ function HowIWork() {
             ))}
           </ol>
           <h3 className="hiw-types__title">{audit.typesTitle}</h3>
-          <ul className="hiw-types">
+          <ul className="hiw-types" data-reveal>
             {audit.types.map(type => <li key={type.title}><strong>{type.title}</strong><span>{type.text}</span></li>)}
           </ul>
         </section>
@@ -270,7 +270,7 @@ function HowIWork() {
                 ))}
               </div>
             </div>
-            <QualityPanel key={language} panel={panel} />
+            <div data-reveal style={{ '--reveal-delay': '100ms' }}><QualityPanel key={language} panel={panel} /></div>
           </div>
         </section>
 
@@ -280,24 +280,24 @@ function HowIWork() {
             <div>
               <h3 className="hiw-subtitle">{stack.choiceTitle}</h3>
               <ul className="hiw-choices">
-                {stack.choices.map(choice => <li key={choice.tech}><strong>{choice.tech}</strong><p>{choice.when}</p></li>)}
+                {stack.choices.map((choice, index) => <li key={choice.tech} data-reveal style={{ '--reveal-delay': `${index * 60}ms` }}><strong>{choice.tech}</strong><p>{choice.when}</p></li>)}
               </ul>
             </div>
             <div>
               <h3 className="hiw-subtitle">{stack.layersTitle} <span className="hiw-subtitle__hint">{stack.hint}</span></h3>
-              <StackLayers key={language} stack={stack} />
+              <div data-reveal style={{ '--reveal-delay': '120ms' }}><StackLayers key={language} stack={stack} /></div>
             </div>
           </div>
         </section>
 
         <section className="hiw-section section-anchor" id="ia" aria-labelledby="hiw-ai-title">
           <SectionHeader id="hiw-ai-title" label={ai.label} title={ai.title} />
-          <ul className="hiw-principles">
+          <ul className="hiw-principles" data-reveal>
             {ai.principles.map((principle, index) => (
               <li key={principle.title}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><div><h3>{principle.title}</h3><p>{principle.text}</p></div></li>
             ))}
           </ul>
-          <div className="hiw-ai__grid">
+          <div className="hiw-ai__grid" data-reveal style={{ '--reveal-delay': '80ms' }}>
             <div>
               <h3 className="hiw-subtitle">{ai.skillsTitle}</h3>
               <ul className="hiw-skills">

@@ -260,11 +260,13 @@
   font-size: 0.92rem;
   text-align: left;
   cursor: pointer;
-  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, scale 120ms ease-out;
 }
 
 .hiw-panel__tab-label { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
 .hiw-panel__tab:hover { background: var(--page-bg); }
+/* Respuesta al presionar */
+.hiw-panel__tab:active { scale: 0.97; }
 .hiw-panel__tab.is-active { border-color: var(--line-strong); background: var(--page-bg); font-weight: 700; }
 
 .hiw-panel__detail { padding: clamp(18px, 2vw, 26px); }
@@ -305,7 +307,7 @@
 .hiw-ring--sm { width: 36px; height: 36px; }
 .hiw-ring--lg { width: 88px; height: 88px; }
 .hiw-ring__track { fill: none; stroke: var(--line); stroke-width: 8; }
-.hiw-ring__value { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 600ms cubic-bezier(.2, .7, .2, 1); }
+.hiw-ring__value { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 700ms var(--ease-out); }
 .hiw-ring--good .hiw-ring__value { stroke: var(--hiw-good); }
 .hiw-ring--average .hiw-ring__value { stroke: var(--hiw-average); }
 .hiw-ring--poor .hiw-ring__value { stroke: var(--hiw-poor); }
@@ -335,9 +337,10 @@
   font-size: 0.82rem;
   line-height: 1.5;
   cursor: pointer;
-  transition: border-color 140ms ease-out, color 140ms ease-out, background-color 140ms ease-out;
+  transition: border-color 140ms ease-out, color 140ms ease-out, background-color 140ms ease-out, scale 120ms ease-out;
 }
 .hiw-tool__chip:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
+.hiw-tool__chip:active { scale: 0.97; }
 .hiw-tool__chip.is-open { border-color: var(--accent-primary); background: var(--accent-primary); color: #FFFFFF; }
 
 .hiw-tool__tip { position: absolute; z-index: 5; top: calc(100% + 8px); left: 0; display: none; width: max-content; max-width: 270px; padding: 10px 12px; border-radius: 12px; background: var(--inverse-bg); color: var(--text-inverse); font-size: 0.82rem; line-height: 1.5; box-shadow: 0 12px 28px rgba(29, 27, 22, 0.18); pointer-events: none; }
