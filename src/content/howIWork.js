@@ -1,0 +1,325 @@
+// Contenido de la página "Cómo trabajo" en español e inglés.
+// Cada idioma tiene la misma estructura; los componentes solo leen content[language].
+
+const shared = {
+  build: [
+    { id: 'web', icon: 'browser' },
+    { id: 'apps', icon: 'app' },
+    { id: 'crm', icon: 'workspace' },
+    { id: 'booking', icon: 'calendar' },
+    { id: 'commerce', icon: 'bag' },
+    { id: 'admin', icon: 'gauge' },
+  ],
+}
+
+const es = {
+  meta: {
+    title: 'Cómo trabajo | Federico Vélez',
+    description: 'Proceso, auditorías y stack de Federico Vélez: diseño UX/UI y desarrollo frontend asistido por IA, de la idea a producción.',
+  },
+  breadcrumb: { home: 'Inicio', current: 'Cómo trabajo' },
+  hero: {
+    label: 'Cómo trabajo',
+    title: 'Diseño, construyo y audito productos digitales, de la idea a producción.',
+    intro: 'Soy diseñador UX/UI con perfil técnico. Llevo los proyectos desde el user flow hasta el código desplegado, y uso IA para avanzar más rápido sin bajar el estándar: cada decisión de diseño y cada línea que se publica pasa por mi revisión.',
+    jump: 'Ir a',
+    sections: [
+      { id: 'que-construyo', label: 'Qué construyo' },
+      { id: 'proceso', label: 'Proceso' },
+      { id: 'auditorias', label: 'Auditorías' },
+      { id: 'panel', label: 'Panel de calidad' },
+      { id: 'stack', label: 'Stack' },
+      { id: 'ia', label: 'IA en mi flujo' },
+    ],
+  },
+  build: {
+    label: 'Qué construyo',
+    title: 'Diseño y desarrollo de punta a punta.',
+    items: {
+      web: { title: 'Sitios web y landing pages', text: 'Sitios rápidos, responsive y optimizados para SEO, con una dirección visual propia y no de plantilla.', example: 'SinBrief · este portafolio' },
+      apps: { title: 'Aplicativos web', text: 'Interfaces con estados, formularios, autenticación y datos reales, listas para usuarios en producción.', example: 'React + Vite · Next.js' },
+      crm: { title: 'CRM y workspaces internos', text: 'Herramientas a medida para equipos: clientes, tareas, calendarios y flujos de trabajo en un solo lugar.', example: 'Supabase · Firebase' },
+      booking: { title: 'Motores de reserva', text: 'Flujos de reserva claros: disponibilidad, selección, confirmación y notificaciones, con los mínimos pasos posibles.', example: 'Flujos de agendamiento' },
+      commerce: { title: 'E-commerce', text: 'Tiendas editoriales con Shopify Headless o WordPress, según cuánta libertad visual y autonomía necesite el cliente.', example: 'REVÁSICA · THE MATCHA' },
+      admin: { title: 'Paneles administrativos con calidad integrada', text: 'Un módulo dentro de la plataforma que muestra al administrador el estado de SEO, accesibilidad y rendimiento, con recomendaciones.', example: 'Ver demo abajo' },
+    },
+  },
+  process: {
+    label: 'Proceso',
+    title: 'Dos rutas, según lo que el proyecto necesite.',
+    intro: 'No todos los proyectos necesitan pasar por Figma. Elijo la ruta según cuánto está definido el producto y cuántas personas tienen que aprobar el diseño.',
+    start: { title: 'Entender', text: 'Brief, objetivos, usuarios y referentes. Defino la arquitectura de información y el user flow en Miro.' },
+    routes: [
+      {
+        id: 'a',
+        tag: 'Ruta A',
+        title: 'Figma primero',
+        when: 'Cuando el producto es nuevo, no hay referentes visuales o varias personas tienen que aprobar antes de construir.',
+        steps: ['Wireframes y exploración visual', 'UI final y prototipo navegable en Figma', 'Figma Make, plugins y el MCP de Figma con Claude para acelerar', 'Handoff y desarrollo'],
+      },
+      {
+        id: 'b',
+        tag: 'Ruta B',
+        title: 'Código primero',
+        when: 'Cuando ya hay referentes, una idea visual clara y el user flow está definido.',
+        steps: ['Prototipo funcional directo en código', 'Iteraciones cortas sobre el navegador real', 'Ajustes de detalle hasta llegar al resultado final', 'Menos traducción entre diseño y desarrollo'],
+      },
+    ],
+    end: [
+      { title: 'Auditar', text: 'Auditoría en tres capas antes de publicar.' },
+      { title: 'Publicar', text: 'GitHub y despliegue automático. Cada cambio se revisa antes de llegar a producción.' },
+    ],
+    note: 'La ruta B no se salta el diseño: lo hace en el medio final. Se ve cómo se comporta la interfaz de verdad (responsive, estados, tiempos de carga) desde el primer día.',
+  },
+  audit: {
+    label: 'Auditorías',
+    title: 'Revisión en tres capas, porque una sola mirada no basta.',
+    layers: [
+      { step: '01', title: 'Auditoría profunda asistida por IA', text: 'Analizo el sitio con skills especializadas en heurísticas UX/UI, WCAG, SEO técnico y seguridad OWASP. Me da un mapa completo de problemas priorizados en minutos.' },
+      { step: '02', title: 'Recorrido experto manual', text: 'Recorro el producto como lo haría un usuario y como lo haría un diseñador exigente.', checklist: ['Cada botón y enlace funciona', 'Cada interacción tiene sentido y da feedback', 'El objetivo se alcanza con la menor cantidad de pasos', 'Alineaciones, tamaños y jerarquía tipográfica coherentes', 'Consistencia entre páginas y estados'] },
+      { step: '03', title: 'Verificación cruzada con agentes', text: 'Un grupo de agentes de IA repite el recorrido de forma independiente. Si encuentran algo que no vi, lo reviso. Es una doble confirmación, no un reemplazo de mi criterio.' },
+    ],
+    typesTitle: 'Qué audito',
+    types: [
+      { title: 'UX/UI', text: 'Heurísticas, flujos, jerarquía visual, consistencia y microinteracciones.' },
+      { title: 'Accesibilidad', text: 'WCAG 2.2: contraste, teclado, foco visible, lectores de pantalla y movimiento reducido.' },
+      { title: 'SEO', text: 'Metadatos, estructura semántica, Open Graph, indexación y enlaces internos.' },
+      { title: 'Rendimiento', text: 'Core Web Vitals, peso de imágenes, carga diferida y JavaScript innecesario.' },
+      { title: 'Seguridad', text: 'OWASP Top 10: formularios, autenticación, dependencias y manejo de datos.' },
+    ],
+  },
+  panel: {
+    label: 'Panel de calidad',
+    title: 'La calidad también se le entrega al cliente.',
+    intro: 'En las plataformas que entrego puedo incluir un módulo para el administrador: un tablero con la calificación de cada área y recomendaciones concretas para mejorarla.',
+    demo: 'Demo con datos de ejemplo',
+    tablist: 'Áreas del panel de calidad',
+    scoreOf: 'de 100',
+    recommendationsTitle: 'Recomendaciones',
+    legendTitle: 'Cómo leer el puntaje',
+    legend: [
+      { range: '90–100', label: 'Bien', tone: 'good' },
+      { range: '50–89', label: 'Por mejorar', tone: 'average' },
+      { range: '0–49', label: 'Crítico', tone: 'poor' },
+    ],
+    categories: [
+      { id: 'performance', label: 'Rendimiento', score: 78, summary: 'Carga bien, pero las imágenes pesan más de lo necesario.', items: ['Convertir imágenes PNG a WebP o AVIF', 'Cargar de forma diferida las imágenes fuera de pantalla', 'Reducir el JavaScript que se carga en la página inicial'] },
+      { id: 'accessibility', label: 'Accesibilidad', score: 96, summary: 'Muy buen nivel. Quedan detalles menores.', items: ['Añadir texto alternativo a 2 imágenes decorativas', 'Aumentar el contraste de un texto secundario'] },
+      { id: 'practices', label: 'Buenas prácticas', score: 100, summary: 'Todo en orden.', items: ['Sin acciones pendientes'] },
+      { id: 'seo', label: 'SEO', score: 84, summary: 'Bien indexado, pero faltan metadatos para compartir.', items: ['Agregar imagen Open Graph para redes', 'Escribir descripciones únicas por página', 'Generar un sitemap.xml'] },
+      { id: 'security', label: 'Seguridad', score: 88, summary: 'Sin riesgos graves; conviene reforzar encabezados.', items: ['Configurar Content-Security-Policy', 'Actualizar 1 dependencia con aviso de seguridad'] },
+    ],
+  },
+  stack: {
+    label: 'Stack',
+    title: 'Herramientas elegidas por el problema, no por costumbre.',
+    choiceTitle: 'Cuándo uso qué',
+    choices: [
+      { tech: 'React + Vite', when: 'Mi punto de partida para aplicaciones interactivas, prototipos en código y sitios donde la experiencia pesa más que el contenido. Arranca rápido y es fácil de mantener.' },
+      { tech: 'Next.js', when: 'Cuando el SEO es crítico y el contenido cambia seguido, o cuando el proyecto necesita rutas de servidor, autenticación o renderizado del lado del servidor en el mismo código.' },
+      { tech: 'Astro + Shopify Headless', when: 'Para e-commerce y sitios editoriales que necesitan mucha libertad visual, poco JavaScript y una administración sencilla para el cliente.' },
+      { tech: 'WordPress', when: 'Cuando el cliente necesita editar contenido y productos por su cuenta, con un ecosistema de plugins conocido.' },
+    ],
+    layersTitle: 'Stack por capas',
+    layers: [
+      { title: 'Diseño', items: ['Figma', 'Figma Make', 'Plugins de Figma', 'MCP de Figma', 'Miro', 'Adobe Creative Cloud', 'Photoshop', 'Canva'] },
+      { title: 'Frontend', items: ['React', 'Vite', 'Next.js', 'Astro', 'JavaScript', 'HTML y CSS', 'Bootstrap', 'Framer Motion'] },
+      { title: 'Commerce y CMS', items: ['Shopify Headless', 'WordPress'] },
+      { title: 'Datos y backend', items: ['Supabase', 'Firebase'] },
+      { title: 'Hosting e infraestructura', items: ['Netlify', 'Cloudflare', 'Hostinger', 'Firebase Hosting', 'GitHub'] },
+      { title: 'IA', items: ['Claude', 'Claude Code', 'Codex', 'ChatGPT'] },
+      { title: 'Video', items: ['Higgsfield', 'Adobe Premiere y After Effects'] },
+    ],
+  },
+  ai: {
+    label: 'IA en mi flujo',
+    title: 'La IA acelera. El criterio sigue siendo mío.',
+    principles: [
+      { title: 'Contexto antes que prompts', text: 'Cada proyecto empieza con un documento de contexto: objetivos, usuarios, identidad visual, restricciones técnicas y qué no se debe tocar.' },
+      { title: 'Skills especializadas', text: 'Uso skills con criterios de diseño, accesibilidad, SEO y seguridad, en lugar de pedirle a la IA que adivine.' },
+      { title: 'Revisión y pruebas', text: 'Nada se publica sin lint, pruebas, build y revisión visual en desktop y mobile.' },
+    ],
+    skillsTitle: 'Skills que uso',
+    skills: [
+      { name: 'Impeccable', text: 'Crítica, pulido y auditoría de interfaces.' },
+      { name: 'Frontend Design', text: 'Dirección visual con intención, lejos de la estética de plantilla.' },
+      { name: 'Emil Kowalski · Design Engineering', text: 'Microinteracciones, animación y detalles de interacción.' },
+      { name: 'Claude SEO', text: 'Auditoría técnica de SEO.' },
+      { name: 'AccessLint', text: 'Revisión de accesibilidad WCAG.' },
+      { name: 'OWASP Security', text: 'Revisión de seguridad con OWASP Top 10.' },
+      { name: 'Lyra', text: 'Optimización de prompts para Codex, Figma Make y otras IA.' },
+      { name: 'Humanizer', text: 'Copy natural y claro, sin tono de IA.' },
+    ],
+    promptTitle: 'Así estructuro un prompt',
+    promptParts: [
+      { key: 'Rol', value: 'Senior UX/UI Designer y Frontend Developer.' },
+      { key: 'Contexto', value: 'Portafolio editorial en React + Vite. Paleta off-white con azul #2457FF solo para interacción.' },
+      { key: 'Tarea', value: 'Ajustar el carrusel de proyectos para que funcione con 3 tarjetas.' },
+      { key: 'Restricciones', value: 'No cambiar dimensiones, transiciones ni navegación por teclado.' },
+      { key: 'Criterios de aceptación', value: 'Loop infinito, un indicador por proyecto, lint y build sin errores.' },
+    ],
+  },
+  cta: {
+    title: '¿Hablamos de tu próximo producto?',
+    projects: 'Ver proyectos',
+    contact: 'Contactarme',
+  },
+}
+
+const en = {
+  meta: {
+    title: 'How I work | Federico Vélez',
+    description: 'Process, audits and stack of Federico Vélez: UX/UI design and AI-assisted frontend development, from idea to production.',
+  },
+  breadcrumb: { home: 'Home', current: 'How I work' },
+  hero: {
+    label: 'How I work',
+    title: 'I design, build and audit digital products, from idea to production.',
+    intro: 'I’m a UX/UI designer with a technical edge. I take projects from the user flow to deployed code, and I use AI to move faster without lowering the bar: every design decision and every line that ships goes through my review.',
+    jump: 'Jump to',
+    sections: [
+      { id: 'que-construyo', label: 'What I build' },
+      { id: 'proceso', label: 'Process' },
+      { id: 'auditorias', label: 'Audits' },
+      { id: 'panel', label: 'Quality panel' },
+      { id: 'stack', label: 'Stack' },
+      { id: 'ia', label: 'AI in my workflow' },
+    ],
+  },
+  build: {
+    label: 'What I build',
+    title: 'Design and development, end to end.',
+    items: {
+      web: { title: 'Websites and landing pages', text: 'Fast, responsive, SEO-ready sites with a visual direction of their own, not a template.', example: 'SinBrief · this portfolio' },
+      apps: { title: 'Web applications', text: 'Interfaces with states, forms, authentication and real data, ready for users in production.', example: 'React + Vite · Next.js' },
+      crm: { title: 'CRMs and internal workspaces', text: 'Custom tools for teams: clients, tasks, calendars and workflows in one place.', example: 'Supabase · Firebase' },
+      booking: { title: 'Booking engines', text: 'Clear booking flows: availability, selection, confirmation and notifications, in as few steps as possible.', example: 'Scheduling flows' },
+      commerce: { title: 'E-commerce', text: 'Editorial stores with Shopify Headless or WordPress, depending on how much visual freedom and autonomy the client needs.', example: 'REVÁSICA · THE MATCHA' },
+      admin: { title: 'Admin panels with built-in quality', text: 'A module inside the platform that shows admins their SEO, accessibility and performance status, with recommendations.', example: 'See the demo below' },
+    },
+  },
+  process: {
+    label: 'Process',
+    title: 'Two routes, depending on what the project needs.',
+    intro: 'Not every project needs to go through Figma. I pick the route based on how defined the product is and how many people need to sign off on the design.',
+    start: { title: 'Understand', text: 'Brief, goals, users and references. I define the information architecture and the user flow in Miro.' },
+    routes: [
+      {
+        id: 'a',
+        tag: 'Route A',
+        title: 'Figma first',
+        when: 'When the product is new, there are no visual references, or several stakeholders need to approve before building.',
+        steps: ['Wireframes and visual exploration', 'Final UI and clickable prototype in Figma', 'Figma Make, plugins and the Figma MCP with Claude to speed things up', 'Handoff and development'],
+      },
+      {
+        id: 'b',
+        tag: 'Route B',
+        title: 'Code first',
+        when: 'When there are references, a clear visual idea, and the user flow is already defined.',
+        steps: ['Working prototype straight in code', 'Short iterations in the real browser', 'Detail refinements until the final result', 'Less translation between design and development'],
+      },
+    ],
+    end: [
+      { title: 'Audit', text: 'Three-layer audit before launch.' },
+      { title: 'Ship', text: 'GitHub and automatic deploys. Every change is reviewed before it reaches production.' },
+    ],
+    note: 'Route B doesn’t skip design: it does it in the final medium. You see how the interface really behaves (responsive, states, load times) from day one.',
+  },
+  audit: {
+    label: 'Audits',
+    title: 'Three review layers, because one look is never enough.',
+    layers: [
+      { step: '01', title: 'In-depth AI-assisted audit', text: 'I analyze the site with skills specialized in UX/UI heuristics, WCAG, technical SEO and OWASP security. It gives me a full, prioritized map of issues in minutes.' },
+      { step: '02', title: 'Expert manual walkthrough', text: 'I go through the product the way a user would, and the way a demanding designer would.', checklist: ['Every button and link works', 'Every interaction makes sense and gives feedback', 'The goal is reached in as few steps as possible', 'Consistent alignment, sizing and type hierarchy', 'Consistency across pages and states'] },
+      { step: '03', title: 'Cross-check with agents', text: 'A group of AI agents repeats the walkthrough independently. If they find something I missed, I review it. It’s a second confirmation, not a replacement for my judgment.' },
+    ],
+    typesTitle: 'What I audit',
+    types: [
+      { title: 'UX/UI', text: 'Heuristics, flows, visual hierarchy, consistency and microinteractions.' },
+      { title: 'Accessibility', text: 'WCAG 2.2: contrast, keyboard, visible focus, screen readers and reduced motion.' },
+      { title: 'SEO', text: 'Metadata, semantic structure, Open Graph, indexing and internal links.' },
+      { title: 'Performance', text: 'Core Web Vitals, image weight, lazy loading and unnecessary JavaScript.' },
+      { title: 'Security', text: 'OWASP Top 10: forms, authentication, dependencies and data handling.' },
+    ],
+  },
+  panel: {
+    label: 'Quality panel',
+    title: 'Quality is part of the handoff, too.',
+    intro: 'In the platforms I deliver, I can include a module for admins: a dashboard that scores each area and gives concrete recommendations to improve it.',
+    demo: 'Demo with sample data',
+    tablist: 'Quality panel areas',
+    scoreOf: 'out of 100',
+    recommendationsTitle: 'Recommendations',
+    legendTitle: 'How to read the score',
+    legend: [
+      { range: '90–100', label: 'Good', tone: 'good' },
+      { range: '50–89', label: 'Needs work', tone: 'average' },
+      { range: '0–49', label: 'Critical', tone: 'poor' },
+    ],
+    categories: [
+      { id: 'performance', label: 'Performance', score: 78, summary: 'Loads fine, but images are heavier than they need to be.', items: ['Convert PNG images to WebP or AVIF', 'Lazy-load offscreen images', 'Reduce the JavaScript loaded on the first page'] },
+      { id: 'accessibility', label: 'Accessibility', score: 96, summary: 'Very good. Only minor details left.', items: ['Add alt text to 2 decorative images', 'Increase contrast on one secondary text'] },
+      { id: 'practices', label: 'Best practices', score: 100, summary: 'Everything in order.', items: ['No pending actions'] },
+      { id: 'seo', label: 'SEO', score: 84, summary: 'Well indexed, but missing sharing metadata.', items: ['Add an Open Graph image for social sharing', 'Write a unique description for each page', 'Generate a sitemap.xml'] },
+      { id: 'security', label: 'Security', score: 88, summary: 'No serious risks; headers should be hardened.', items: ['Set up a Content-Security-Policy', 'Update 1 dependency with a security advisory'] },
+    ],
+  },
+  stack: {
+    label: 'Stack',
+    title: 'Tools chosen for the problem, not out of habit.',
+    choiceTitle: 'When I use what',
+    choices: [
+      { tech: 'React + Vite', when: 'My default for interactive apps, code prototypes and sites where the experience matters more than the content. Fast to start and easy to maintain.' },
+      { tech: 'Next.js', when: 'When SEO is critical and content changes often, or when the project needs server routes, authentication or server-side rendering in the same codebase.' },
+      { tech: 'Astro + Shopify Headless', when: 'For e-commerce and editorial sites that need a lot of visual freedom, little JavaScript and simple store management for the client.' },
+      { tech: 'WordPress', when: 'When the client needs to edit content and products on their own, with a well-known plugin ecosystem.' },
+    ],
+    layersTitle: 'Stack by layer',
+    layers: [
+      { title: 'Design', items: ['Figma', 'Figma Make', 'Figma plugins', 'Figma MCP', 'Miro', 'Adobe Creative Cloud', 'Photoshop', 'Canva'] },
+      { title: 'Frontend', items: ['React', 'Vite', 'Next.js', 'Astro', 'JavaScript', 'HTML & CSS', 'Bootstrap', 'Framer Motion'] },
+      { title: 'Commerce & CMS', items: ['Shopify Headless', 'WordPress'] },
+      { title: 'Data & backend', items: ['Supabase', 'Firebase'] },
+      { title: 'Hosting & infrastructure', items: ['Netlify', 'Cloudflare', 'Hostinger', 'Firebase Hosting', 'GitHub'] },
+      { title: 'AI', items: ['Claude', 'Claude Code', 'Codex', 'ChatGPT'] },
+      { title: 'Video', items: ['Higgsfield', 'Adobe Premiere & After Effects'] },
+    ],
+  },
+  ai: {
+    label: 'AI in my workflow',
+    title: 'AI speeds things up. The judgment is still mine.',
+    principles: [
+      { title: 'Context before prompts', text: 'Every project starts with a context document: goals, users, visual identity, technical constraints and what must not be touched.' },
+      { title: 'Specialized skills', text: 'I use skills built on design, accessibility, SEO and security criteria instead of asking the AI to guess.' },
+      { title: 'Review and testing', text: 'Nothing ships without lint, tests, a build and a visual review on desktop and mobile.' },
+    ],
+    skillsTitle: 'Skills I use',
+    skills: [
+      { name: 'Impeccable', text: 'Interface critique, polish and audits.' },
+      { name: 'Frontend Design', text: 'Intentional visual direction, far from the template look.' },
+      { name: 'Emil Kowalski · Design Engineering', text: 'Microinteractions, motion and interaction details.' },
+      { name: 'Claude SEO', text: 'Technical SEO audits.' },
+      { name: 'AccessLint', text: 'WCAG accessibility review.' },
+      { name: 'OWASP Security', text: 'Security review based on the OWASP Top 10.' },
+      { name: 'Lyra', text: 'Prompt optimization for Codex, Figma Make and other AI tools.' },
+      { name: 'Humanizer', text: 'Clear, natural copy without the AI tone.' },
+    ],
+    promptTitle: 'How I structure a prompt',
+    promptParts: [
+      { key: 'Role', value: 'Senior UX/UI Designer and Frontend Developer.' },
+      { key: 'Context', value: 'Editorial portfolio in React + Vite. Off-white palette with #2457FF blue for interaction only.' },
+      { key: 'Task', value: 'Adjust the project carousel so it works with 3 cards.' },
+      { key: 'Constraints', value: 'Don’t change dimensions, transitions or keyboard navigation.' },
+      { key: 'Acceptance criteria', value: 'Infinite loop, one indicator per project, lint and build with no errors.' },
+    ],
+  },
+  cta: {
+    title: 'Shall we talk about your next product?',
+    projects: 'View projects',
+    contact: 'Contact me',
+  },
+}
+
+const howIWorkContent = { es, en, shared }
+
+export default howIWorkContent
