@@ -1,0 +1,111 @@
+.contact {
+  padding-block: var(--section-space-lg);
+  background: var(--page-bg);
+  border-top: 1px solid var(--line);
+}
+
+.contact__container { padding-inline: clamp(20px, 4vw, 48px); }
+
+.contact__heading .section-label { margin-bottom: 24px; }
+
+.contact__heading h2 {
+  width: 100%;
+  max-width: 15ch;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--type-section-heading);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+
+.contact__body {
+  --bs-gutter-y: 32px;
+  margin-top: 0;
+}
+
+.contact__intro {
+  max-width: 430px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: clamp(1.2rem, 1.9vw, 1.55rem);
+  line-height: 1.5;
+}
+
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.contact__details {
+  margin: 0;
+  font-style: normal;
+  border-top: 1px solid var(--line);
+}
+
+.contact__detail {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  min-height: 70px;
+  border-bottom: 1px solid var(--line);
+}
+
+.contact__detail-label {
+  color: var(--accent-primary);
+  white-space: nowrap;
+}
+
+.contact__detail a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+.contact__detail-value { min-width: 0; }
+
+.contact__detail-arrow {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--accent-primary);
+  opacity: 0;
+  transform: translate(-2px, 2px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.contact__detail a:hover,
+.contact__detail a:focus-visible {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-primary);
+  text-underline-offset: 4px;
+}
+
+.contact__detail a:hover .contact__detail-arrow,
+.contact__detail a:focus-visible .contact__detail-arrow {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 767.98px) {
+  .contact__actions { gap: 16px; margin-top: 32px; }
+  .contact__detail { grid-template-columns: 76px minmax(0, 1fr); gap: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact__detail a,
+  .contact__detail-arrow { transition: none; }
+}

@@ -1,0 +1,27 @@
+.matcha-phone { display: grid; justify-items: center; gap: 16px; width: min(100%, 400px); margin: 0 auto; }
+.matcha-phone__device { position: relative; width: min(100%, 320px); padding: 12px; border-radius: 38px; background: #161a14; box-shadow: 0 24px 48px rgba(16, 22, 15, 0.26); }
+.matcha-phone__speaker { position: absolute; z-index: 2; top: 18px; left: 50%; width: 25%; height: 4px; border-radius: 999px; background: rgba(239, 235, 226, 0.56); transform: translateX(-50%); }
+.matcha-phone__viewport { position: relative; overflow: hidden; min-height: 574px; border-radius: 29px; background: #EFEBE2; }
+.matcha-phone__screen { display: block; width: 100%; height: 574px; background: #EFEBE2; object-fit: cover; animation: matcha-phone-screen-in 360ms cubic-bezier(0.22, 1, 0.36, 1); }
+.matcha-phone__tap-target { position: absolute; inset: 0; width: 100%; border: 0; background: transparent; cursor: pointer; }
+.matcha-phone__tap-target:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: -5px; }
+.matcha-phone__controls { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.matcha-phone__arrow { display: grid; width: 40px; height: 40px; padding: 0 0 3px; border: 1px solid var(--line-strong); border-radius: 50%; place-items: center; color: var(--text-primary); background: transparent; font-size: 1.45rem; line-height: 1; transition: color 180ms ease-out, border-color 180ms ease-out, transform 180ms ease-out; }
+.matcha-phone__arrow:hover, .matcha-phone__arrow:focus-visible { border-color: var(--accent-primary); color: var(--accent-primary); transform: translateY(-1px); }
+.matcha-phone__arrow:focus-visible, .matcha-phone__dots button:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; }
+.matcha-phone__dots { display: flex; gap: 2px; }
+.matcha-phone__dots button { display: grid; width: 32px; height: 32px; padding: 0; border: 0; place-items: center; background: transparent; }
+.matcha-phone__dots button::after { width: 7px; height: 7px; border-radius: 999px; background: var(--line-strong); content: ''; transform-origin: center; transition: background 180ms ease-out, transform 180ms ease-out; }
+.matcha-phone__dots button.is-active::after { background: #637120; transform: scaleX(3.14); }
+.matcha-phone__caption { margin: -7px 0 0; color: var(--text-secondary); font-size: 0.76rem; line-height: 1.4; }
+.matcha-phone--compact { width: min(100%, 245px); gap: 10px; }
+.matcha-phone--compact .matcha-phone__device { width: min(100%, 205px); padding: 8px; border-radius: 28px; }
+.matcha-phone--compact .matcha-phone__speaker { top: 12px; height: 3px; }
+.matcha-phone--compact .matcha-phone__viewport { min-height: 370px; border-radius: 21px; }
+.matcha-phone--compact .matcha-phone__screen { height: 370px; }
+.matcha-phone--compact .matcha-phone__controls { gap: 10px; }
+.matcha-phone--compact .matcha-phone__arrow { width: 36px; height: 36px; font-size: 1.2rem; }
+.matcha-phone--compact .matcha-phone__caption { font-size: 0.7rem; }
+@keyframes matcha-phone-screen-in { from { opacity: 0.2; transform: scale(1.018); } to { opacity: 1; transform: scale(1); } }
+@media (max-width: 575.98px) { .matcha-phone__device { width: min(100%, 288px); } .matcha-phone__viewport, .matcha-phone__screen { min-height: 522px; height: 522px; } }
+@media (prefers-reduced-motion: reduce) { .matcha-phone__screen, .matcha-phone__arrow, .matcha-phone__dots button { animation: none; transition: none; } .matcha-phone__arrow:hover, .matcha-phone__arrow:focus-visible { transform: none; } }

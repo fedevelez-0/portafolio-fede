@@ -1,0 +1,93 @@
+.action-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--text-primary);
+  border-radius: 999px;
+  color: var(--text-primary);
+  background: transparent;
+  font-size: 0.96rem;
+  text-decoration: none;
+  white-space: normal;
+  max-width: 100%;
+  cursor: pointer;
+  transition: color 200ms ease-out, background-color 200ms ease-out, border-color 200ms ease-out;
+}
+
+.action-pill__leading {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.action-pill__leading > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.action-pill__badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 7px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.action-pill__arrow {
+  flex-shrink: 0;
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  color: currentColor;
+  transition: transform 200ms ease-out;
+}
+
+.action-pill:hover,
+.action-pill:focus-visible {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  background: rgba(36, 87, 255, 0.10);
+}
+
+.action-pill:active {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  background: rgba(36, 87, 255, 0.16);
+}
+
+.action-pill:hover .action-pill__arrow,
+.action-pill:focus-visible .action-pill__arrow {
+  transform: translate(3px, -3px);
+}
+
+.action-pill:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+}
+
+.action-pill:active .action-pill__label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.action-pill:active .action-pill__arrow {
+  transform: translate(1px, -1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-pill,
+  .action-pill__arrow { transition: none; }
+  .action-pill:hover .action-pill__arrow,
+  .action-pill:focus-visible .action-pill__arrow,
+  .action-pill:active .action-pill__arrow { transform: none; }
+}

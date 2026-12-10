@@ -1,0 +1,230 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import createGlobe from 'cobe'
+import './CobeGlobe.css'
+
+const MARKERS = [
+  { id: 'chicago', label: 'Chicago, Estados Unidos', coordinates: [41.8781, -87.6298], companies: [{ name: 'Invenergy', url: 'https://invenergy.com/' }, { name: 'Teens for Migrants', url: 'https://teens-for-migrants.com/' }] },
+  { id: 'medellin', label: 'Medellín, Colombia', coordinates: [6.2442, -75.5812], companies: [{ name: 'Genius Sports', url: 'https://www.geniussports.com/' }, { name: 'THE MATCHA', url: 'https://thematchacol.com/' }, { name: 'REVÁSICA', url: 'https://master.revasica.pages.dev/' }, { name: 'SinBrief', url: 'https://sinbrief.web.app/' }] },
+  { id: 'london', label: 'Londres, Reino Unido', coordinates: [51.5074, -0.1278], companies: [{ name: 'Genius Sports', url: 'https://www.geniussports.com/' }] },
+  { id: 'japan', label: 'Japón', coordinates: [36.2048, 138.2529], companies: [{ name: 'THE MATCHA', url: 'https://thematchacol.com/' }] },
+]
+
+const INITIAL_VIEW = { phi: 0, theta: .23 }
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+
+function projectMarker([latitude, longitude], { phi, theta }) {
+  const lat = latitude * Math.PI / 180
+  const lon = longitude * Math.PI / 180 - Math.PI
+  const x = -Math.cos(lat) * Math.cos(lon)
+  const y = Math.sin(lat)
+  const z = Math.cos(lat) * Math.sin(lon)
+  const screenX = Math.cos(phi) * x + Math.sin(phi) * z
+  const screenY = Math.sin(phi) * Math.sin(theta) * x + Math.cos(theta) * y - Math.cos(phi) * Math.sin(theta) * z
+  const depth = -Math.sin(phi) * Math.cos(theta) * x + Math.sin(theta) * y + Math.cos(phi) * Math.cos(theta) * z
+  return { x: (screenX + 1) / 2, y: (-screenY + 1) / 2, visible: depth >= 0 || screenX ** 2 + screenY ** 2 >= .64 }
+}
+
+function ExternalIcon() {
+  return <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3h8v8M15 3 7.5 10.5M14 11v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3" /></svg>
+}
+
+function CobeGlobe({ t }) {
+  const rootRef = useRef(null)
+  const canvasRef = useRef(null)
+  const globeRef = useRef(null)
+  const dragRef = useRef(null)
+  const drawFrame = useRef(null)
+  const inertiaFrame = useRef(null)
+  const closeTimer = useRef(null)
+  const viewRef = useRef(INITIAL_VIEW)
+  const [view, setView] = useState(INITIAL_VIEW)
+  const [openLocation, setOpenLocation] = useState(null)
+  const [status, setStatus] = useState('loading')
+
+  const projectedMarkers = useMemo(() => MARKERS.map(marker => ({ ...marker, projection: projectMarker(marker.coordinates, view) })), [view])
+
+  const draw = nextView => {
+    viewRef.current = nextView
+    cancelAnimationFrame(drawFrame.current)
+    drawFrame.current = requestAnimationFrame(() => {
+      globeRef.current?.update({ phi: viewRef.current.phi, theta: viewRef.current.theta })
+      setView(viewRef.current)
+    })
+  }
+
+  const cancelScheduledClose = () => {
+    clearTimeout(closeTimer.current)
+    closeTimer.current = null
+  }
+
+  const closePopover = () => {
+    cancelScheduledClose()
+    setOpenLocation(null)
+  }
+
+  const scheduleClose = () => {
+    cancelScheduledClose()
+    closeTimer.current = setTimeout(() => setOpenLocation(null), 700)
+  }
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return undefined
+    const context = canvas.getContext('webgl2') || canvas.getContext('webgl')
+    if (!context) {
+      setStatus('fallback')
+      return undefined
+    }
+
+    const resize = () => {
+      const { width, height } = canvas.getBoundingClientRect()
+      if (!width || !height) return
+      globeRef.current?.update({ width, height })
+    }
+    const { width, height } = canvas.getBoundingClientRect()
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+    const globe = createGlobe(canvas, {
+      devicePixelRatio: pixelRatio,
+      width: width || 480,
+      height: height || 480,
+      phi: viewRef.current.phi,
+      theta: viewRef.current.theta,
+      dark: 0,
+      diffuse: 1.15,
+      mapSamples: 12000,
+      mapBrightness: 4.2,
+      mapBaseBrightness: .03,
+      baseColor: [.97, .965, .94],
+      markerColor: [.09, .09, .085],
+      glowColor: [.92, .91, .88],
+      markerElevation: .018,
+      markers: MARKERS.map(marker => ({ id: marker.id, location: marker.coordinates, size: .026 })),
+    })
+    globeRef.current = globe
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
+    setStatus('ready')
+
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(drawFrame.current)
+      cancelAnimationFrame(inertiaFrame.current)
+      clearTimeout(closeTimer.current)
+      globe.destroy()
+      globeRef.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    const closeOnOutsidePress = event => {
+      if (!rootRef.current?.contains(event.target) || !event.target.closest?.('.cobe-globe__marker')) {
+        clearTimeout(closeTimer.current)
+        closeTimer.current = null
+        setOpenLocation(null)
+      }
+    }
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') {
+        clearTimeout(closeTimer.current)
+        closeTimer.current = null
+        setOpenLocation(null)
+      }
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePress)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePress)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [])
+
+  const startDrag = event => {
+    if (event.button !== undefined && event.button !== 0) return
+    cancelAnimationFrame(inertiaFrame.current)
+    dragRef.current = { x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, lastTime: event.timeStamp, moved: false, verticalScroll: false, pointerType: event.pointerType, startView: viewRef.current, velocity: { x: 0, y: 0 } }
+  }
+
+  const moveDrag = event => {
+    const drag = dragRef.current
+    if (!drag || drag.verticalScroll) return
+    const offsetX = event.clientX - drag.x
+    const offsetY = event.clientY - drag.y
+    if (!drag.moved && Math.abs(offsetX) + Math.abs(offsetY) > 6) {
+      if (drag.pointerType === 'touch' && Math.abs(offsetY) > Math.abs(offsetX)) {
+        drag.verticalScroll = true
+        return
+      }
+      drag.moved = true
+      closePopover()
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+    }
+    if (!drag.moved) return
+    event.preventDefault()
+    const elapsed = Math.max(1, event.timeStamp - drag.lastTime)
+    drag.velocity = { x: (event.clientX - drag.lastX) / elapsed, y: (event.clientY - drag.lastY) / elapsed }
+    drag.lastX = event.clientX
+    drag.lastY = event.clientY
+    drag.lastTime = event.timeStamp
+    draw({ phi: drag.startView.phi + offsetX / 180, theta: clamp(drag.startView.theta + offsetY / 240, -.78, .78) })
+  }
+
+  const finishDrag = event => {
+    const drag = dragRef.current
+    if (!drag) return
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+    dragRef.current = null
+    if (!drag.moved || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const travel = { phi: clamp(drag.velocity.x * .45, -.12, .12), theta: clamp(drag.velocity.y * .3, -.08, .08) }
+    const start = viewRef.current
+    const startedAt = performance.now()
+    const glide = timestamp => {
+      const progress = Math.min(1, (timestamp - startedAt) / 240)
+      const eased = 1 - ((1 - progress) ** 3)
+      draw({ phi: start.phi + travel.phi * eased, theta: clamp(start.theta + travel.theta * eased, -.78, .78) })
+      if (progress < 1) inertiaFrame.current = requestAnimationFrame(glide)
+    }
+    inertiaFrame.current = requestAnimationFrame(glide)
+  }
+
+  const toggleMarker = (event, id) => {
+    event.stopPropagation()
+    if (dragRef.current?.moved) return
+    setOpenLocation(current => current === id ? null : id)
+  }
+
+  const moveWithKeyboard = event => {
+    const directions = { ArrowLeft: [-.16, 0], ArrowRight: [.16, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }
+    if (!directions[event.key]) return
+    event.preventDefault()
+    const [phi, theta] = directions[event.key]
+    draw({ phi: viewRef.current.phi + phi, theta: clamp(viewRef.current.theta + theta, -.78, .78) })
+  }
+
+  return <div ref={rootRef} className={`cobe-globe${status === 'ready' ? ' is-ready' : ''}`} aria-busy={status === 'loading'} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag} onPointerLeave={event => { if (event.pointerType === 'mouse') finishDrag(event) }} onKeyDown={moveWithKeyboard}>
+    <canvas ref={canvasRef} className="cobe-globe__canvas" aria-label={t('Globo con ubicaciones de experiencia profesional')} aria-description={t('Arrastra para rotar')} tabIndex="0" />
+    {status === 'loading' && <p className="cobe-globe__status" role="status">{t('Cargando globo interactivo')}</p>}
+    {status === 'fallback' && <p className="cobe-globe__fallback-notice" role="status">{t('El globo interactivo no está disponible. Explora las empresas mediante los enlaces.')}</p>}
+    {status === 'ready' && projectedMarkers.map(marker => {
+      const { projection } = marker
+      const markerStyle = {
+        '--fallback-left': `${projection.x * 100}%`,
+        '--fallback-top': `${projection.y * 100}%`,
+        '--fallback-visible': projection.visible ? 1 : 0,
+        positionAnchor: `--cobe-${marker.id}`,
+        opacity: `var(--cobe-visible-${marker.id}, var(--fallback-visible))`,
+        pointerEvents: projection.visible ? 'auto' : 'none',
+      }
+      const isOpen = openLocation === marker.id
+      return <div key={marker.id} className={`cobe-globe__marker${isOpen ? ' is-open' : ''}`} style={markerStyle} onPointerEnter={() => { cancelScheduledClose(); setOpenLocation(marker.id) }} onPointerLeave={scheduleClose} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) scheduleClose() }}>
+        <button type="button" className="cobe-globe__hitbox" aria-label={`${t('Ver empresas en')} ${t(marker.label)}`} aria-expanded={isOpen} onFocus={() => { cancelScheduledClose(); setOpenLocation(marker.id) }} onClick={event => toggleMarker(event, marker.id)}><span className="cobe-globe__dot" /></button>
+        {isOpen && <div className="cobe-globe__popover" role="dialog" aria-label={`${t('Empresas en')} ${t(marker.label)}`} onPointerEnter={cancelScheduledClose} onPointerLeave={scheduleClose}><p>{t(marker.label)}</p>{marker.companies.map(company => <a key={company.name} href={company.url} target="_blank" rel="noopener noreferrer" onClick={closePopover}>{company.name}<ExternalIcon /></a>)}</div>}
+      </div>
+    })}
+    <nav className={`cobe-globe__fallback-links${status === 'fallback' ? ' is-visible' : ''}`} aria-label={t('Enlaces de empresas')}>
+      {MARKERS.flatMap(marker => marker.companies.map(company => <a key={`${marker.id}-${company.name}`} href={company.url} target="_blank" rel="noopener noreferrer">{company.name} — {t(marker.label)}<ExternalIcon /></a>))}
+    </nav>
+  </div>
+}
+
+export default CobeGlobe

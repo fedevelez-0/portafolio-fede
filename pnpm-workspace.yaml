@@ -1,0 +1,4 @@
+allowBuilds:
+  esbuild: false
+  netlify-cli: false
+  unix-dgram: false

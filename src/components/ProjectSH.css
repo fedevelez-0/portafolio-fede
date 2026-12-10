@@ -1,0 +1,19 @@
+.sh-project { padding: 0 0 clamp(72px, 9vw, 120px); overflow: visible; background: var(--page-bg); }
+.sh-project__container { padding-inline: clamp(20px, 4vw, 48px); }
+.sh-project__header { width: 100%; margin: 0 0 clamp(24px, 3vw, 32px); }
+.sh-project__main { --bs-gutter-x: clamp(32px, 4vw, 72px); align-items: flex-start; }
+.sh-project__summary { padding-left: 0; }
+.sh-project__summary-item { padding: 0 0 24px; border-bottom: 1px solid var(--line); }
+.sh-project__summary-item + .sh-project__summary-item { padding-top: 24px; }
+.sh-project__summary-item h2 { margin: 0 0 12px; }
+.sh-project__summary-item p { max-width: 520px; margin: 0; color: var(--text-secondary); font-size: 0.98rem; line-height: 1.65; }
+.sh-project__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; }
+
+.sh-project__scope { margin: 0; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; }
+
+@media (max-width: 767.98px) {
+  .sh-project__summary { padding-left: 0; }
+  .sh-project__actions { align-items: stretch; flex-direction: column; }
+}
+
+

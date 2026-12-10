@@ -1,0 +1,21 @@
+.case-study-image-preview { min-width: 0; margin: 0; }
+.case-study-image-preview__trigger { display: block; width: 100%; padding: clamp(6px, 0.8vw, 10px); overflow: hidden; border: 1px solid rgba(23, 23, 23, 0.1); border-radius: 16px; aspect-ratio: 1.5; background: var(--surface-bg); box-shadow: 0 18px 40px rgba(23, 23, 23, 0.12); cursor: zoom-in; }
+.case-study-image-preview__trigger img { display: block; width: 100%; height: 100%; border-radius: 10px; object-fit: cover; object-position: center top; transition: transform 180ms ease-out, opacity 180ms ease-out; }
+.case-study-image-preview--contain .case-study-image-preview__trigger img { object-fit: contain; }
+.case-study-image-preview__trigger:hover img, .case-study-image-preview__trigger:focus-visible img { opacity: 0.96; transform: scale(1.01); }
+.case-study-image-preview__trigger:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; }
+.case-study-image-preview__lightbox { position: fixed; z-index: 30; inset: 0; display: grid; padding: clamp(12px, 3vw, 40px); place-items: center; background: rgba(0, 0, 0, 0.86); animation: case-study-image-preview-in 180ms ease-out; }
+.case-study-image-preview__lightbox-content { display: grid; grid-template-rows: auto minmax(0, 1fr); width: min(100%, 1440px); height: min(100%, 920px); overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 16px; background: #111111; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42); }
+.case-study-image-preview__lightbox-actions { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.18); background: rgba(17, 17, 17, 0.96); }
+.case-study-image-preview__zoom-controls { display: inline-flex; min-height: 44px; align-items: center; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 10px; background: rgba(255, 255, 255, 0.08); }
+.case-study-image-preview__zoom-controls button, .case-study-image-preview__lightbox-actions > button { min-width: 44px; min-height: 44px; padding: 0 13px; border: 0; color: #FFFFFF; background: transparent; font: inherit; cursor: pointer; }
+.case-study-image-preview__zoom-controls button + output { border-inline: 1px solid rgba(255, 255, 255, 0.18); }
+.case-study-image-preview__zoom-controls output { display: grid; min-width: 62px; min-height: 44px; padding: 0 10px; place-items: center; color: #FFFFFF; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.case-study-image-preview__zoom-controls button:hover:not(:disabled), .case-study-image-preview__zoom-controls button:focus-visible, .case-study-image-preview__lightbox-actions > button:hover, .case-study-image-preview__lightbox-actions > button:focus-visible { color: #FFFFFF; background: var(--accent-primary); }
+.case-study-image-preview__zoom-controls button:focus-visible, .case-study-image-preview__lightbox-actions > button:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -3px; }
+.case-study-image-preview__zoom-controls button:disabled { opacity: 0.42; cursor: default; }
+.case-study-image-preview__lightbox-viewport { min-width: 0; min-height: 0; overflow: auto; padding: clamp(12px, 2vw, 28px); background: #151515; scrollbar-color: rgba(255, 255, 255, 0.42) transparent; }
+.case-study-image-preview__lightbox-viewport img { display: block; width: 100%; max-width: none; height: auto; border-radius: 8px; transform-origin: top left; transition: transform 180ms ease-out; }
+@keyframes case-study-image-preview-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 767.98px) { .case-study-image-preview__lightbox { padding: 8px; } .case-study-image-preview__lightbox-content { border-radius: 12px; } .case-study-image-preview__lightbox-actions { min-height: 60px; padding-left: 8px; } .case-study-image-preview__lightbox-viewport { padding: 10px; } }
+@media (prefers-reduced-motion: reduce) { .case-study-image-preview__trigger img, .case-study-image-preview__lightbox, .case-study-image-preview__lightbox-viewport img { animation: none; transition: none; } }

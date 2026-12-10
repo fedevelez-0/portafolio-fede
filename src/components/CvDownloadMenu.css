@@ -1,0 +1,54 @@
+.cv-download-menu { position: relative; display: inline-flex; }
+
+.cv-download-menu__trigger {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  color: var(--text-primary);
+  border: 1px solid var(--text-primary);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.cv-download-menu__trigger svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform 160ms ease; }
+.cv-download-menu__trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.cv-download-menu__trigger:hover, .cv-download-menu__trigger:focus-visible { color: var(--accent-primary); border-color: var(--accent-primary); background: rgba(36, 87, 255, 0.10); }
+.cv-download-menu__trigger:focus-visible, .cv-download-menu__list a:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 3px; }
+
+.cv-download-menu__list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  min-width: 176px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--page-bg);
+  box-shadow: 0 12px 28px rgba(12, 12, 13, 0.16);
+}
+
+.cv-download-menu__list a { display: flex; align-items: center; justify-content: space-between; min-height: 40px; gap: 16px; padding: 0 10px; color: var(--text-primary); border-radius: 8px; font-size: 0.9rem; text-decoration: none; }
+.cv-download-menu__list a span { color: var(--text-secondary); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; }
+.cv-download-menu__list a:hover, .cv-download-menu__list a:focus-visible { color: var(--accent-primary); background: rgba(36, 87, 255, 0.10); }
+
+.cv-download-menu--about .cv-download-menu__trigger { font-size: 0.96rem; }
+.cv-download-menu--about .cv-download-menu__list { left: 0; right: auto; }
+
+@media (max-width: 767.98px) {
+  .cv-download-menu { width: 100%; }
+  .cv-download-menu__trigger { justify-content: space-between; width: 100%; }
+  .cv-download-menu__list { right: auto; left: 0; width: min(100%, 280px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-download-menu__trigger, .cv-download-menu__trigger svg { transition: none; }
+}

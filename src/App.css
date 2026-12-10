@@ -1,0 +1,26 @@
+.section-anchor {
+  scroll-margin-top: 90px;
+}
+
+main {
+  overflow: hidden;
+}
+
+.skip-link {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1050;
+  padding: 0.65rem 1rem;
+  color: var(--text-inverse);
+  background: var(--inverse-bg);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.route-message { min-height: 70svh; padding: clamp(48px, 10vw, 120px) clamp(20px, 6vw, 80px); color: var(--text-secondary); }
+.route-message h1 { margin-block: 20px; color: var(--text-primary); font-size: clamp(2rem, 5vw, 4rem); }
+.route-message a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-primary); }
