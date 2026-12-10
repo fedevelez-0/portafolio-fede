@@ -15,7 +15,7 @@ function About() {
         <Row className="about__body gy-5">
           <Col lg={7}>
             <h2 id="about-title" className="section-label section-label--section">{t('Sobre mí')}</h2>
-            <div className="about__narrative">
+            <div className="about__narrative" data-reveal>
               <p className="about__intro">
                 {t('Soy Federico Vélez, diseñador UX/UI y graduado de Diseño Interactivo en la Universidad EAFIT. Trabajo en la intersección entre experiencia de usuario, interfaces, comunicación visual y tecnología.')}
               </p>
@@ -23,7 +23,7 @@ function About() {
                 {t('He desarrollado experiencias digitales, eCommerce, identidad visual, motion graphics y contenido interactivo, además de integrar inteligencia artificial generativa en procesos de diseño e ideación. Mi experiencia incluye trabajo con equipos multidisciplinarios en')} <a className="about__brand-link" href="https://invenergy.com/es" target="_blank" rel="noopener noreferrer"><img src="/images/invenergy-logo.svg" alt="Invenergy" /></a>{t(', en Chicago, y el desarrollo integral de marca y experiencia digital para')} <a className="about__brand-link about__brand-link--matcha" href="https://thematchacol.com/" target="_blank" rel="noopener noreferrer"><img src="/images/the-matcha-logo.svg" alt="The Matcha" /></a>.
               </p>
             </div>
-            <div className="about__actions d-flex flex-wrap align-items-center">
+            <div className="about__actions d-flex flex-wrap align-items-center" data-reveal style={{ '--reveal-delay': '100ms' }}>
               <CvDownloadMenu variant="about" />
               <ActionPill to="/como-trabajo">{language === 'en' ? 'How I work' : 'Cómo trabajo'}</ActionPill>
               <ActionPill
@@ -41,7 +41,7 @@ function About() {
             </div>
           </Col>
 
-          <Col lg={4} className="about__sidebar ms-lg-auto">
+          <Col lg={4} className="about__sidebar ms-lg-auto" data-reveal style={{ '--reveal-delay': '160ms' }}>
             <div className="about__block">
               <p className="section-label about__block-label">{t('Especialidades')}</p>
               <ul className="about__specialties">

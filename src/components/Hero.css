@@ -129,3 +129,9 @@
 @media (prefers-reduced-motion: reduce) {
   .portfolio-hero--globe *, .portfolio-hero--globe *::before, .portfolio-hero--globe *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Microinteracción del CTA: la flecha empuja hacia la dirección del destino. */
+.portfolio-hero--globe .portfolio-hero__link-arrow { display: inline-block; transition: translate 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-hero--globe .portfolio-hero__link:hover .portfolio-hero__link-arrow { translate: 4px 0; }
+}

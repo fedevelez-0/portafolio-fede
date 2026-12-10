@@ -27,7 +27,7 @@ function Contact() {
   return (
     <section id="contact" className="contact section-anchor" aria-labelledby="contact-title">
       <Container fluid="xl" className="contact__container">
-        <Row className="contact__heading gy-5">
+        <Row className="contact__heading gy-5" data-reveal>
           <Col lg={8}>
             <p className="section-label section-label--section">{t('Contacto')}</p>
             <h2 id="contact-title">{t('¿Creamos algo')}<br />{t('juntos?')}</h2>
@@ -36,7 +36,7 @@ function Contact() {
 
         <Row className="contact__body gy-5 align-items-lg-center">
           <Col lg={5}>
-            <p className="contact__intro">
+            <p className="contact__intro" data-reveal style={{ '--reveal-delay': '80ms' }}>
               {t('Estoy abierto a oportunidades en UX/UI, diseño interactivo y experiencias digitales.')}
             </p>
             <div className="contact__actions">
@@ -55,7 +55,7 @@ function Contact() {
           </Col>
 
           <Col lg={5} className="ms-lg-auto">
-            <address className="contact__details">
+            <address className="contact__details" data-reveal style={{ '--reveal-delay': '140ms' }}>
               {contactDetails.map(({ label, value, href, external }) => (
                 <div className="contact__detail" key={label}>
                   <span className="section-label contact__detail-label">{t(label)}</span>
