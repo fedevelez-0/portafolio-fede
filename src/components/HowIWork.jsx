@@ -112,12 +112,6 @@ function QualityPanel({ panel }) {
           </ul>
         </div>
       </div>
-      <div className="hiw-panel__legend">
-        <span className="hiw-panel__legend-title">{panel.legendTitle}</span>
-        {panel.legend.map(item => (
-          <span key={item.tone} className={`hiw-panel__legend-item hiw-panel__legend-item--${item.tone}`}><span aria-hidden="true" />{item.range} · {item.label}</span>
-        ))}
-      </div>
     </div>
   )
 }
@@ -155,8 +149,7 @@ function HowIWork() {
               const item = build.items[id]
               return (
                 <li key={id} className="hiw-build__card">
-                  <Icon name={icon} />
-                  <h3>{item.title}</h3>
+                  <div className="hiw-build__head"><Icon name={icon} /><h3>{item.title}</h3></div>
                   <p>{item.text}</p>
                   <span className="hiw-build__example">{item.example}</span>
                 </li>
@@ -168,11 +161,12 @@ function HowIWork() {
         <section className="hiw-section section-anchor" id="proceso" aria-labelledby="hiw-process-title">
           <SectionHeader id="hiw-process-title" label={process.label} title={process.title} intro={process.intro} />
           <ol className="hiw-flow">
-            <li className="hiw-flow__node">
+            <li className="hiw-flow__item hiw-flow__item--start">
               <span className="hiw-flow__step" aria-hidden="true">1</span>
-              <div><h3>{process.start.title}</h3><p>{process.start.text}</p></div>
+              <h3>{process.start.title}</h3>
+              <p>{process.start.text}</p>
             </li>
-            <li className="hiw-flow__split">
+            <li className="hiw-flow__item hiw-flow__item--routes">
               <span className="hiw-flow__step" aria-hidden="true">2</span>
               <div className="hiw-flow__routes">
                 {process.routes.map(route => (
@@ -185,14 +179,16 @@ function HowIWork() {
                 ))}
               </div>
             </li>
-            {process.end.map((item, index) => (
-              <li key={item.title} className="hiw-flow__node">
-                <span className="hiw-flow__step" aria-hidden="true">{index + 3}</span>
-                <div><h3>{item.title}</h3><p>{item.text}</p></div>
-              </li>
-            ))}
+            <li className="hiw-flow__item hiw-flow__item--end">
+              {process.end.map((item, index) => (
+                <div key={item.title} className="hiw-flow__end">
+                  <span className="hiw-flow__step" aria-hidden="true">{index + 3}</span>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </li>
           </ol>
-          <p className="hiw-note">{process.note}</p>
         </section>
 
         <section className="hiw-section section-anchor" id="auditorias" aria-labelledby="hiw-audit-title">
@@ -207,42 +203,58 @@ function HowIWork() {
               </li>
             ))}
           </ol>
-          <h3 className="hiw-subtitle">{audit.typesTitle}</h3>
+          <h3 className="hiw-types__title">{audit.typesTitle}</h3>
           <ul className="hiw-types">
             {audit.types.map(type => <li key={type.title}><strong>{type.title}</strong><span>{type.text}</span></li>)}
           </ul>
         </section>
 
         <section className="hiw-section section-anchor" id="panel" aria-labelledby="hiw-panel-title">
-          <SectionHeader id="hiw-panel-title" label={panel.label} title={panel.title} intro={panel.intro} />
-          <QualityPanel key={language} panel={panel} />
+          <div className="hiw-split hiw-split--panel">
+            <div>
+              <SectionHeader id="hiw-panel-title" label={panel.label} title={panel.title} intro={panel.intro} />
+              <div className="hiw-panel__legend">
+                <span className="hiw-panel__legend-title">{panel.legendTitle}</span>
+                {panel.legend.map(item => (
+                  <span key={item.tone} className={`hiw-panel__legend-item hiw-panel__legend-item--${item.tone}`}><span aria-hidden="true" />{item.range} · {item.label}</span>
+                ))}
+              </div>
+            </div>
+            <QualityPanel key={language} panel={panel} />
+          </div>
         </section>
 
         <section className="hiw-section section-anchor" id="stack" aria-labelledby="hiw-stack-title">
           <SectionHeader id="hiw-stack-title" label={stack.label} title={stack.title} />
-          <h3 className="hiw-subtitle">{stack.choiceTitle}</h3>
-          <ul className="hiw-choices">
-            {stack.choices.map(choice => <li key={choice.tech}><strong>{choice.tech}</strong><p>{choice.when}</p></li>)}
-          </ul>
-          <h3 className="hiw-subtitle">{stack.layersTitle}</h3>
-          <dl className="hiw-stack">
-            {stack.layers.map(layer => (
-              <div key={layer.title} className="hiw-stack__row">
-                <dt>{layer.title}</dt>
-                <dd><ul>{layer.items.map(item => <li key={item}>{item}</li>)}</ul></dd>
-              </div>
-            ))}
-          </dl>
+          <div className="hiw-split">
+            <div>
+              <h3 className="hiw-subtitle">{stack.choiceTitle}</h3>
+              <ul className="hiw-choices">
+                {stack.choices.map(choice => <li key={choice.tech}><strong>{choice.tech}</strong><p>{choice.when}</p></li>)}
+              </ul>
+            </div>
+            <div>
+              <h3 className="hiw-subtitle">{stack.layersTitle}</h3>
+              <dl className="hiw-stack">
+                {stack.layers.map(layer => (
+                  <div key={layer.title} className="hiw-stack__row">
+                    <dt>{layer.title}</dt>
+                    <dd><ul>{layer.items.map(item => <li key={item}>{item}</li>)}</ul></dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
         </section>
 
         <section className="hiw-section section-anchor" id="ia" aria-labelledby="hiw-ai-title">
           <SectionHeader id="hiw-ai-title" label={ai.label} title={ai.title} />
-          <ul className="hiw-principles">
-            {ai.principles.map((principle, index) => (
-              <li key={principle.title}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><h3>{principle.title}</h3><p>{principle.text}</p></li>
-            ))}
-          </ul>
           <div className="hiw-ai__grid">
+            <ul className="hiw-principles">
+              {ai.principles.map((principle, index) => (
+                <li key={principle.title}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><div><h3>{principle.title}</h3><p>{principle.text}</p></div></li>
+              ))}
+            </ul>
             <div>
               <h3 className="hiw-subtitle">{ai.skillsTitle}</h3>
               <ul className="hiw-skills">
