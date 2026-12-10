@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Container } from 'react-bootstrap'
 import ActionPill from './ActionPill.jsx'
 import CvDownloadMenu from './CvDownloadMenu.jsx'
@@ -113,6 +113,56 @@ function QualityPanel({ panel }) {
         </div>
       </div>
     </div>
+  )
+}
+
+// Pastillas del stack: al tocarlas muestran una explicación breve (toggletip accesible).
+function StackLayers({ stack }) {
+  const [openTool, setOpenTool] = useState(null)
+  const [alignEnd, setAlignEnd] = useState(false)
+  const rootRef = useRef(null)
+  const baseId = useId()
+
+  useEffect(() => {
+    if (!openTool) return undefined
+    const closeOutside = event => { if (!rootRef.current?.contains(event.target)) setOpenTool(null) }
+    const closeOnEscape = event => { if (event.key === 'Escape') setOpenTool(null) }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [openTool])
+
+  const toggle = (event, tool) => {
+    // Si la burbuja no cabe a la derecha, se alinea al final de la pastilla.
+    setAlignEnd(event.currentTarget.getBoundingClientRect().left + 290 > window.innerWidth - 16)
+    setOpenTool(current => current === tool ? null : tool)
+  }
+
+  return (
+    <dl className="hiw-stack" ref={rootRef}>
+      {stack.layers.map(layer => (
+        <div key={layer.title} className="hiw-stack__row">
+          <dt>{layer.title}</dt>
+          <dd>
+            <ul>
+              {layer.items.map(item => {
+                const isOpen = openTool === item
+                const tipId = `${baseId}-${item.replace(/[^a-z0-9]/gi, '')}`
+                return (
+                  <li key={item} className="hiw-tool">
+                    <button type="button" className={`hiw-tool__chip${isOpen ? ' is-open' : ''}`} aria-expanded={isOpen} aria-controls={tipId} onClick={event => toggle(event, item)}>{item}</button>
+                    <span id={tipId} role="status" className={`hiw-tool__tip${isOpen ? ' is-open' : ''}${alignEnd ? ' is-end' : ''}`}>{isOpen ? stack.tools[item] : ''}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -234,27 +284,20 @@ function HowIWork() {
               </ul>
             </div>
             <div>
-              <h3 className="hiw-subtitle">{stack.layersTitle}</h3>
-              <dl className="hiw-stack">
-                {stack.layers.map(layer => (
-                  <div key={layer.title} className="hiw-stack__row">
-                    <dt>{layer.title}</dt>
-                    <dd><ul>{layer.items.map(item => <li key={item}>{item}</li>)}</ul></dd>
-                  </div>
-                ))}
-              </dl>
+              <h3 className="hiw-subtitle">{stack.layersTitle} <span className="hiw-subtitle__hint">{stack.hint}</span></h3>
+              <StackLayers key={language} stack={stack} />
             </div>
           </div>
         </section>
 
         <section className="hiw-section section-anchor" id="ia" aria-labelledby="hiw-ai-title">
           <SectionHeader id="hiw-ai-title" label={ai.label} title={ai.title} />
+          <ul className="hiw-principles">
+            {ai.principles.map((principle, index) => (
+              <li key={principle.title}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><div><h3>{principle.title}</h3><p>{principle.text}</p></div></li>
+            ))}
+          </ul>
           <div className="hiw-ai__grid">
-            <ul className="hiw-principles">
-              {ai.principles.map((principle, index) => (
-                <li key={principle.title}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><div><h3>{principle.title}</h3><p>{principle.text}</p></div></li>
-              ))}
-            </ul>
             <div>
               <h3 className="hiw-subtitle">{ai.skillsTitle}</h3>
               <ul className="hiw-skills">
