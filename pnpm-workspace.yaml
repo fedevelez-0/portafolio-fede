@@ -1,3 +1,6 @@
+# Archivos reales en node_modules (como npm): evita que OneDrive rompa los enlaces de pnpm en Windows.
+nodeLinker: hoisted
+
 allowBuilds:
   esbuild: false
   netlify-cli: false
