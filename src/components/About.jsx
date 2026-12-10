@@ -8,7 +8,7 @@ import './About.css'
 const getPrefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function About() {
-  const { t } = useLanguage()
+  const { language, t } = useLanguage()
   return (
     <section id="about" className="about section-anchor" aria-labelledby="about-title">
       <Container fluid="xl" className="about__container">
@@ -25,6 +25,7 @@ function About() {
             </div>
             <div className="about__actions d-flex flex-wrap align-items-center">
               <CvDownloadMenu variant="about" />
+              <ActionPill to="/como-trabajo">{language === 'en' ? 'How I work' : 'Cómo trabajo'}</ActionPill>
               <ActionPill
                 href="https://www.linkedin.com/in/federico-velez-3997bb269/"
                 target="_blank"

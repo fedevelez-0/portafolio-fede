@@ -19,6 +19,7 @@ const CaseStudy = lazy(() => import('./components/CaseStudy.jsx'))
 const MatchaCaseStudy = lazy(() => import('./components/MatchaCaseStudy.jsx'))
 const SinBriefCaseStudy = lazy(() => import('./components/SinBriefCaseStudy.jsx'))
 const RevasicaCaseStudy = lazy(() => import('./components/RevasicaCaseStudy.jsx'))
+const HowIWork = lazy(() => import('./components/HowIWork.jsx'))
 
 function App() {
   const { language, t } = useLanguage()
@@ -33,7 +34,9 @@ function App() {
   const isSinBriefCaseStudyPage = pathname === '/projects/sinbrief/case-study'
   const isRevasicaCaseStudyPage = pathname === '/projects/revasica/case-study'
   const isHomePage = pathname === '/'
-  const title = isProjectPage ? `SH — ${language === 'en' ? 'Home Services' : 'Servicios para Hogares'} | Federico Vélez`
+  const isHowIWorkPage = pathname === '/como-trabajo' || pathname === '/how-i-work'
+  const title = isHowIWorkPage ? `${language === 'en' ? 'How I work' : 'Cómo trabajo'} | Federico Vélez`
+    : isProjectPage ? `SH — ${language === 'en' ? 'Home Services' : 'Servicios para Hogares'} | Federico Vélez`
     : isMatchaProjectPage ? 'THE MATCHA | Federico Vélez'
       : isSinBriefProjectPage ? 'SinBrief | Federico Vélez'
       : isRevasicaProjectPage ? 'REVÁSICA | Federico Vélez'
@@ -42,7 +45,9 @@ function App() {
         : isRevasicaCaseStudyPage ? `${t('Caso de estudio')} REVÁSICA · UX/UI | Federico Vélez`
       : isCaseStudyPage ? `${t('Caso de estudio')} SH · UX/UI | Federico Vélez`
       : isHomePage ? `Federico Vélez | ${language === 'en' ? 'Interactive UX/UI Designer' : 'Diseñador interactivo UX/UI'}` : `${language === 'en' ? 'Page not found' : 'Página no encontrada'} | Federico Vélez`
-  const description = isProjectPage || isCaseStudyPage
+  const description = isHowIWorkPage
+    ? language === 'en' ? 'Process, audits and stack of Federico Vélez: UX/UI design and AI-assisted frontend development, from idea to production.' : 'Proceso, auditorías y stack de Federico Vélez: diseño UX/UI y desarrollo frontend asistido por IA, de la idea a producción.'
+    : isProjectPage || isCaseStudyPage
     ? language === 'en' ? 'SH — Home Services: a conceptual UX/UI project by Federico Vélez exploring information architecture and responsive design.' : 'SH — Servicios para Hogares: proyecto conceptual de UX/UI, arquitectura de información y diseño responsive de Federico Vélez.'
     : isMatchaProjectPage || isMatchaCaseStudyPage
       ? language === 'en' ? 'THE MATCHA: branding, UX/UI, responsive e-commerce, and WordPress development by Federico Vélez.' : 'THE MATCHA: branding, UX/UI, e-commerce responsive y desarrollo WordPress de Federico Vélez.'
@@ -67,7 +72,7 @@ function App() {
       <a className="skip-link" href="#main-content">{t('Saltar al contenido principal')}</a>
       <Header pathname={pathname} />
       <Suspense fallback={<main id="main-content" className="route-message" aria-busy="true"><p role="status">{t('Cargando proyecto…')}</p></main>}>
-      {isProjectPage ? <ProjectSH /> : isMatchaProjectPage ? <ProjectMatcha /> : isSinBriefProjectPage ? <ProjectSinBrief /> : isRevasicaProjectPage ? <ProjectRevasica /> : isCaseStudyPage ? <CaseStudy /> : isMatchaCaseStudyPage ? <MatchaCaseStudy /> : isSinBriefCaseStudyPage ? <SinBriefCaseStudy /> : isRevasicaCaseStudyPage ? <RevasicaCaseStudy /> : isHomePage ? (
+      {isHowIWorkPage ? <HowIWork /> : isProjectPage ? <ProjectSH /> : isMatchaProjectPage ? <ProjectMatcha /> : isSinBriefProjectPage ? <ProjectSinBrief /> : isRevasicaProjectPage ? <ProjectRevasica /> : isCaseStudyPage ? <CaseStudy /> : isMatchaCaseStudyPage ? <MatchaCaseStudy /> : isSinBriefCaseStudyPage ? <SinBriefCaseStudy /> : isRevasicaCaseStudyPage ? <RevasicaCaseStudy /> : isHomePage ? (
         <main id="main-content">
           <Hero />
           <Projects />
