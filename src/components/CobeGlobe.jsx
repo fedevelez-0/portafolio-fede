@@ -11,20 +11,11 @@ const MARKERS = [
 ]
 
 const INITIAL_VIEW = { phi: 0, theta: .23 }
-// Recorrido automático: el globo viaja entre ciudades y muestra sus proyectos.
-const TOUR_ORDER = ['medellin', 'chicago', 'london', 'japan']
-const TOUR_TRAVEL_MS = 1800
-const TOUR_HOLD_MS = 3400
+// Rotación lenta continua: al pasar cada ciudad por el frente se abre su popup.
+const ROTATION_SPEED = .1 // radianes por segundo (~1 vuelta por minuto)
+const SPOTLIGHT_DEPTH = .55 // qué tan de frente debe estar una ciudad para mostrarla
+const START_DELAY_MS = 1200
 const RESUME_AFTER_MS = 4000
-const ARC_COLOR = [.14, .34, 1]
-const easeInOut = progress => progress < .5 ? 4 * progress ** 3 : 1 - ((-2 * progress + 2) ** 3) / 2
-
-// Ángulos que dejan una coordenada de frente al usuario (misma proyección que cobe).
-function viewFor([latitude, longitude], currentPhi) {
-  const target = 3 * Math.PI / 2 - longitude * Math.PI / 180
-  const turns = Math.round((currentPhi - target) / (2 * Math.PI))
-  return { phi: target + turns * 2 * Math.PI, theta: clamp(latitude * Math.PI / 180 * .55, .08, .5) }
-}
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 // Radio del globo dentro del lienzo (cobe dibuja la esfera al 80 % del alto).
 const GLOBE_RADIUS = 40
@@ -38,7 +29,7 @@ function projectMarker([latitude, longitude], { phi, theta }) {
   const screenX = Math.cos(phi) * x + Math.sin(phi) * z
   const screenY = Math.sin(phi) * Math.sin(theta) * x + Math.cos(theta) * y - Math.cos(phi) * Math.sin(theta) * z
   const depth = -Math.sin(phi) * Math.cos(theta) * x + Math.sin(theta) * y + Math.cos(phi) * Math.cos(theta) * z
-  return { x: (screenX + 1) / 2, y: (-screenY + 1) / 2, visible: depth >= 0 || screenX ** 2 + screenY ** 2 >= .64 }
+  return { x: (screenX + 1) / 2, y: (-screenY + 1) / 2, depth, visible: depth >= 0 || screenX ** 2 + screenY ** 2 >= .64 }
 }
 
 function ExternalIcon() {
@@ -146,10 +137,6 @@ function CobeGlobe({ t }) {
         glowColor: [.92, .91, .88],
         markerElevation: .018,
         markers: MARKERS.map(marker => ({ id: marker.id, location: marker.coordinates, size: .026 })),
-        arcs: [],
-        arcColor: ARC_COLOR,
-        arcWidth: .6,
-        arcHeight: .28,
       })
     } catch {
       globe = null
@@ -176,69 +163,49 @@ function CobeGlobe({ t }) {
     }
   }, [attempt])
 
-  // Bucle de animación: redibuja cuando carga el mapa (cobe no lo hace solo),
-  // gira lento y recorre las ciudades. Se pausa con hover, arrastre, foco o fuera de pantalla.
+  // Bucle de animación: redibuja cuando carga el mapa (cobe no lo hace solo) y gira lento.
+  // La ciudad que queda de frente abre su popup; al alejarse se cierra y se abre la siguiente.
+  // Se pausa con hover, arrastre, foco de teclado o fuera de pantalla.
   useEffect(() => {
     if (status !== 'ready') return undefined
     const root = rootRef.current
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const stops = TOUR_ORDER.map(id => MARKERS.find(marker => marker.id === id))
     let frame = 0
     let isVisible = true
     let warmupFrames = 90
-    let tour = { index: -1, phase: 'idle', startedAt: performance.now() + 1200, from: viewRef.current, to: viewRef.current }
+    let spotlight = null
+    let lastTime = performance.now()
+    const startAt = lastTime + START_DELAY_MS
 
     const observer = new IntersectionObserver(([entry]) => { isVisible = entry.isIntersecting })
     observer.observe(root)
 
     const isPaused = now => hoverRef.current || focusRef.current || dragRef.current || now - lastInteractionRef.current < RESUME_AFTER_MS
 
-    const render = nextView => {
-      viewRef.current = nextView
-      globeRef.current?.update({ phi: nextView.phi, theta: nextView.theta })
-      setView(nextView)
-    }
-
-    const startTravel = now => {
-      const previous = stops[tour.index] ?? stops[0]
-      const index = (tour.index + 1) % stops.length
-      const next = stops[index]
-      tour = { index, phase: 'travel', startedAt: now, from: viewRef.current, to: viewFor(next.coordinates, viewRef.current.phi) }
-      setTourStop(null)
-      setOpenLocationState(current => current && null)
-      globeRef.current?.update({ arcs: previous.id === next.id ? [] : [{ from: previous.coordinates, to: next.coordinates, id: `${previous.id}-${next.id}` }] })
-    }
-
     const tick = now => {
       frame = requestAnimationFrame(tick)
+      const elapsed = Math.min(64, now - lastTime)
+      lastTime = now
       if (!isVisible || document.hidden) return
       if (warmupFrames > 0) {
         warmupFrames -= 1
         globeRef.current?.update({})
       }
-      if (reduceMotion.matches || isPaused(now)) {
-        if (tour.phase === 'travel') tour = { ...tour, phase: 'idle', startedAt: now }
-        return
-      }
-      if (tour.phase === 'idle') {
-        if (now >= tour.startedAt) startTravel(now)
-        return
-      }
-      if (tour.phase === 'travel') {
-        const progress = Math.min(1, (now - tour.startedAt) / TOUR_TRAVEL_MS)
-        const eased = easeInOut(progress)
-        render({ phi: tour.from.phi + (tour.to.phi - tour.from.phi) * eased, theta: tour.from.theta + (tour.to.theta - tour.from.theta) * eased })
-        if (progress === 1) {
-          tour = { ...tour, phase: 'hold', startedAt: now }
-          const stop = stops[tour.index]
-          setTourStop(stop.id)
-          setOpenLocation(stop.id, 'auto')
-        }
-        return
-      }
-      if (tour.phase === 'hold') {
-        render({ phi: viewRef.current.phi + .00008 * 16, theta: viewRef.current.theta })
-        if (now - tour.startedAt >= TOUR_HOLD_MS) startTravel(now)
+      if (reduceMotion.matches || now < startAt || isPaused(now)) return
+
+      const nextView = { phi: viewRef.current.phi + ROTATION_SPEED * elapsed / 1000, theta: viewRef.current.theta }
+      viewRef.current = nextView
+      globeRef.current?.update({ phi: nextView.phi })
+      setView(nextView)
+
+      const front = MARKERS
+        .map(marker => ({ id: marker.id, depth: projectMarker(marker.coordinates, nextView).depth }))
+        .filter(marker => marker.depth >= SPOTLIGHT_DEPTH)
+        .sort((a, b) => b.depth - a.depth)[0]?.id ?? null
+      if (front !== spotlight) {
+        spotlight = front
+        setTourStop(front)
+        setOpenLocation(front, 'auto')
       }
     }
 

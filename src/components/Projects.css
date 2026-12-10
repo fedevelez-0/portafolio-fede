@@ -90,6 +90,18 @@
 .projects__progress span { height: 2px; flex: 1; background: rgba(23, 23, 23, 0.18); transition: flex 360ms cubic-bezier(0.22, 1, 0.36, 1), background-color 360ms ease; }
 .projects__progress span.is-active { flex: 2; background: var(--accent-primary); }
 
+/* Avance automático: la línea activa se llena mientras corre el tiempo de lectura. */
+.projects__autoplay { display: flex; align-items: center; width: 100%; gap: 12px; }
+.projects__progress span { position: relative; overflow: hidden; }
+.projects__progress span.is-active:has(.projects__progress-fill) { background: rgba(36, 87, 255, 0.22); }
+.projects__progress-fill { position: absolute; inset: 0; background: var(--accent-primary); transform-origin: left center; animation: projects-progress linear forwards; }
+@keyframes projects-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.projects__autoplay-toggle { display: inline-grid; flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: transparent; color: var(--text-primary); cursor: pointer; place-items: center; transition: border-color 160ms ease, color 160ms ease; }
+.projects__autoplay-toggle svg { width: 12px; height: 12px; fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) and (pointer: fine) {
+  .projects__autoplay-toggle:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
+}
+
 .projects__count { color: var(--text-secondary); font-size: var(--type-caption); font-variant-numeric: tabular-nums; letter-spacing: 0.1em; }
 .projects__mobile-controls { display: none; }
 
@@ -138,5 +150,6 @@
   .projects__slide--previous,
   .projects__slide--next { opacity: 0; pointer-events: none; }
   .projects__progress span { transition: none; }
+  .projects__progress-fill { display: none; }
   .projects__arrow-control svg { transition: none; }
 }

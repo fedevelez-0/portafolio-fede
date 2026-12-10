@@ -7,12 +7,36 @@ import { navigate } from '../navigation.js'
 import { useLanguage } from '../i18n/LanguageContext.jsx'
 import './Projects.css'
 
+// Avance automático: tiempo suficiente para leer la tarjeta activa.
+const AUTOPLAY_MS = 7000
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 function Projects({ projects = featuredProjects }) {
-  const { t } = useLanguage()
+  const { language, t } = useLanguage()
   const carouselRef = useRef(null)
   const controlsRef = useRef(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const hasMultiple = projects.length > 1
+  // El usuario puede pausar; además se detiene con hover, foco, fuera de pantalla o movimiento reducido.
+  const [isAutoplayOn, setIsAutoplayOn] = useState(() => !prefersReducedMotion())
+  const [isHeld, setIsHeld] = useState(false)
+  const [isInView, setIsInView] = useState(false)
+  const sectionRef = useRef(null)
+  const isRunning = hasMultiple && isAutoplayOn && !isHeld && isInView
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return undefined
+    const observer = new IntersectionObserver(([entry]) => setIsInView(entry.isIntersecting), { threshold: 0.4 })
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!isRunning) return undefined
+    const timer = window.setTimeout(() => controlsRef.current?.next(), AUTOPLAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [isRunning, activeIndex])
 
   useEffect(() => {
     if (!carouselRef.current || !hasMultiple) return undefined
@@ -29,13 +53,24 @@ function Projects({ projects = featuredProjects }) {
   const goTo = index => controlsRef.current?.goTo(index)
 
   return (
-    <section id="work" className="projects section-anchor" aria-labelledby="projects-title">
+    <section
+      id="work"
+      ref={sectionRef}
+      className="projects section-anchor"
+      aria-labelledby="projects-title"
+      onPointerEnter={event => { if (event.pointerType === 'mouse') setIsHeld(true) }}
+      onPointerLeave={event => { if (event.pointerType === 'mouse') setIsHeld(false) }}
+      onFocus={() => setIsHeld(true)}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setIsHeld(false) }}
+    >
       <Container id="projects" fluid="xl" className="projects__container section-anchor">
-        <div className="projects__intro">
+        <div className="projects__intro" data-reveal>
           <h2 id="projects-title" className="section-label section-label--section">{t('Proyectos')}</h2>
         </div>
         <div
           id="featured-projects-track"
+          data-reveal
+          style={{ '--reveal-delay': '80ms' }}
           ref={carouselRef}
           className={`projects__stage${hasMultiple ? ' projects__stage--multiple' : ''}`}
           role="region"
@@ -72,10 +107,31 @@ function Projects({ projects = featuredProjects }) {
             {t('Arrastra, desliza, usa la rueda sobre el proyecto activo o las flechas del teclado para explorar los proyectos.')}
           </p>
         )}
-        <div className="projects__navigation">
+        <div className="projects__navigation" data-reveal style={{ '--reveal-delay': '140ms' }}>
           <div className="projects__meta">
-            <div className="projects__progress" aria-hidden="true">
-              {projects.map((project, index) => <span className={index === activeIndex ? 'is-active' : ''} key={project.id} />)}
+            <div className={`projects__autoplay${hasMultiple ? '' : ' d-none'}`}>
+              <div className="projects__progress" aria-hidden="true">
+                {projects.map((project, index) => (
+                  <span className={index === activeIndex ? 'is-active' : ''} key={project.id}>
+                    {index === activeIndex && isRunning && <span className="projects__progress-fill" style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />}
+                  </span>
+                ))}
+              </div>
+              {hasMultiple && (
+                <button
+                  type="button"
+                  className="projects__autoplay-toggle"
+                  aria-pressed={!isAutoplayOn}
+                  aria-label={isAutoplayOn
+                    ? (language === 'en' ? 'Pause automatic carousel' : 'Pausar carrusel automático')
+                    : (language === 'en' ? 'Play automatic carousel' : 'Reanudar carrusel automático')}
+                  onClick={() => setIsAutoplayOn(current => !current)}
+                >
+                  {isAutoplayOn
+                    ? <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.5v9M11 3.5v9" /></svg>
+                    : <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.5 12 8l-7 4.5Z" /></svg>}
+                </button>
+              )}
             </div>
           </div>
           <div className="projects__mobile-controls">
