@@ -438,7 +438,7 @@ Object.assign(englishCopy, {
 
 Object.assign(englishCopy, {
   'Diseño experiencias digitales simples, útiles y con intención.': 'Designing digital experiences that feel simple, useful, and intentional.',
-  'Diseñador de producto que transforma necesidades complejas en soluciones intuitivas y elegantes.': 'Product designer crafting interfaces that turn complex needs into intuitive, elegant solutions.',
+  'Diseñador interactivo que transforma necesidades complejas en soluciones intuitivas y elegantes.': 'Interactive designer crafting interfaces that turn complex needs into intuitive, elegant solutions.',
   'Proyectos por ciudad': 'Projects by city',
   'Explora dónde he trabajado': "Explore where I've worked",
   'Cargando globo interactivo': 'Loading interactive globe',

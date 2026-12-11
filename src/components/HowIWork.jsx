@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Container } from 'react-bootstrap'
 import ActionPill from './ActionPill.jsx'
 import CvDownloadMenu from './CvDownloadMenu.jsx'
@@ -24,7 +24,7 @@ function Icon({ name }) {
 
 function SectionHeader({ id, label, title, intro }) {
   return (
-    <header className="hiw-section__header">
+    <header className="hiw-section__header" data-reveal>
       <p className="section-label section-label--section">{label}</p>
       <h2 id={id} className="hiw-section__title">{title}</h2>
       {intro && <p className="hiw-section__intro">{intro}</p>}
@@ -116,6 +116,56 @@ function QualityPanel({ panel }) {
   )
 }
 
+// Pastillas del stack: al tocarlas muestran una explicación breve (toggletip accesible).
+function StackLayers({ stack }) {
+  const [openTool, setOpenTool] = useState(null)
+  const [alignEnd, setAlignEnd] = useState(false)
+  const rootRef = useRef(null)
+  const baseId = useId()
+
+  useEffect(() => {
+    if (!openTool) return undefined
+    const closeOutside = event => { if (!rootRef.current?.contains(event.target)) setOpenTool(null) }
+    const closeOnEscape = event => { if (event.key === 'Escape') setOpenTool(null) }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [openTool])
+
+  const toggle = (event, tool) => {
+    // Si la burbuja no cabe a la derecha, se alinea al final de la pastilla.
+    setAlignEnd(event.currentTarget.getBoundingClientRect().left + 290 > window.innerWidth - 16)
+    setOpenTool(current => current === tool ? null : tool)
+  }
+
+  return (
+    <dl className="hiw-stack" ref={rootRef}>
+      {stack.layers.map(layer => (
+        <div key={layer.title} className="hiw-stack__row">
+          <dt>{layer.title}</dt>
+          <dd>
+            <ul>
+              {layer.items.map(item => {
+                const isOpen = openTool === item
+                const tipId = `${baseId}-${item.replace(/[^a-z0-9]/gi, '')}`
+                return (
+                  <li key={item} className="hiw-tool">
+                    <button type="button" className={`hiw-tool__chip${isOpen ? ' is-open' : ''}`} aria-expanded={isOpen} aria-controls={tipId} onClick={event => toggle(event, item)}>{item}</button>
+                    <span id={tipId} role="status" className={`hiw-tool__tip${isOpen ? ' is-open' : ''}${alignEnd ? ' is-end' : ''}`}>{isOpen ? stack.tools[item] : ''}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 function HowIWork() {
   const { language } = useLanguage()
   const content = howIWorkContent[language] ?? howIWorkContent.es
@@ -131,7 +181,7 @@ function HowIWork() {
           </ol>
         </nav>
 
-        <header className="hiw-hero">
+        <header className="hiw-hero" data-reveal>
           <p className="section-label section-label--section">{hero.label}</p>
           <h1 className="hiw-hero__title">{hero.title}</h1>
           <p className="hiw-hero__intro">{hero.intro}</p>
@@ -145,10 +195,10 @@ function HowIWork() {
         <section className="hiw-section section-anchor" id="que-construyo" aria-labelledby="hiw-build-title">
           <SectionHeader id="hiw-build-title" label={build.label} title={build.title} />
           <ul className="hiw-build">
-            {howIWorkContent.shared.build.map(({ id, icon }) => {
+            {howIWorkContent.shared.build.map(({ id, icon }, index) => {
               const item = build.items[id]
               return (
-                <li key={id} className="hiw-build__card">
+                <li key={id} className="hiw-build__card" data-reveal style={{ '--reveal-delay': `${index * 60}ms` }}>
                   <div className="hiw-build__head"><Icon name={icon} /><h3>{item.title}</h3></div>
                   <p>{item.text}</p>
                   <span className="hiw-build__example">{item.example}</span>
@@ -160,7 +210,7 @@ function HowIWork() {
 
         <section className="hiw-section section-anchor" id="proceso" aria-labelledby="hiw-process-title">
           <SectionHeader id="hiw-process-title" label={process.label} title={process.title} intro={process.intro} />
-          <ol className="hiw-flow">
+          <ol className="hiw-flow" data-reveal>
             <li className="hiw-flow__item hiw-flow__item--start">
               <span className="hiw-flow__step" aria-hidden="true">1</span>
               <h3>{process.start.title}</h3>
@@ -194,8 +244,8 @@ function HowIWork() {
         <section className="hiw-section section-anchor" id="auditorias" aria-labelledby="hiw-audit-title">
           <SectionHeader id="hiw-audit-title" label={audit.label} title={audit.title} />
           <ol className="hiw-layers">
-            {audit.layers.map(layer => (
-              <li key={layer.step} className="hiw-layers__item">
+            {audit.layers.map((layer, index) => (
+              <li key={layer.step} className="hiw-layers__item" data-reveal style={{ '--reveal-delay': `${index * 60}ms` }}>
                 <span className="hiw-layers__step" aria-hidden="true">{layer.step}</span>
                 <h3>{layer.title}</h3>
                 <p>{layer.text}</p>
@@ -204,7 +254,7 @@ function HowIWork() {
             ))}
           </ol>
           <h3 className="hiw-types__title">{audit.typesTitle}</h3>
-          <ul className="hiw-types">
+          <ul className="hiw-types" data-reveal>
             {audit.types.map(type => <li key={type.title}><strong>{type.title}</strong><span>{type.text}</span></li>)}
           </ul>
         </section>
@@ -220,7 +270,7 @@ function HowIWork() {
                 ))}
               </div>
             </div>
-            <QualityPanel key={language} panel={panel} />
+            <div data-reveal style={{ '--reveal-delay': '100ms' }}><QualityPanel key={language} panel={panel} /></div>
           </div>
         </section>
 
@@ -230,31 +280,24 @@ function HowIWork() {
             <div>
               <h3 className="hiw-subtitle">{stack.choiceTitle}</h3>
               <ul className="hiw-choices">
-                {stack.choices.map(choice => <li key={choice.tech}><strong>{choice.tech}</strong><p>{choice.when}</p></li>)}
+                {stack.choices.map((choice, index) => <li key={choice.tech} data-reveal style={{ '--reveal-delay': `${index * 60}ms` }}><strong>{choice.tech}</strong><p>{choice.when}</p></li>)}
               </ul>
             </div>
             <div>
-              <h3 className="hiw-subtitle">{stack.layersTitle}</h3>
-              <dl className="hiw-stack">
-                {stack.layers.map(layer => (
-                  <div key={layer.title} className="hiw-stack__row">
-                    <dt>{layer.title}</dt>
-                    <dd><ul>{layer.items.map(item => <li key={item}>{item}</li>)}</ul></dd>
-                  </div>
-                ))}
-              </dl>
+              <h3 className="hiw-subtitle">{stack.layersTitle} <span className="hiw-subtitle__hint">{stack.hint}</span></h3>
+              <div data-reveal style={{ '--reveal-delay': '120ms' }}><StackLayers key={language} stack={stack} /></div>
             </div>
           </div>
         </section>
 
         <section className="hiw-section section-anchor" id="ia" aria-labelledby="hiw-ai-title">
           <SectionHeader id="hiw-ai-title" label={ai.label} title={ai.title} />
-          <div className="hiw-ai__grid">
-            <ul className="hiw-principles">
-              {ai.principles.map((principle, index) => (
-                <li key={principle.title}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><div><h3>{principle.title}</h3><p>{principle.text}</p></div></li>
-              ))}
-            </ul>
+          <ul className="hiw-principles" data-reveal>
+            {ai.principles.map((principle, index) => (
+              <li key={principle.title}><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><div><h3>{principle.title}</h3><p>{principle.text}</p></div></li>
+            ))}
+          </ul>
+          <div className="hiw-ai__grid" data-reveal style={{ '--reveal-delay': '80ms' }}>
             <div>
               <h3 className="hiw-subtitle">{ai.skillsTitle}</h3>
               <ul className="hiw-skills">
