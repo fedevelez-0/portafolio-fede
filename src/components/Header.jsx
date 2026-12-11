@@ -18,6 +18,10 @@ function Header({ pathname = '/' }) {
         setActiveSection('work')
         return
       }
+      if (pathname === '/como-trabajo' || pathname === '/how-i-work') {
+        setActiveSection('how')
+        return
+      }
       const current = ['work', 'about', 'contact'].find(id => {
         const bounds = document.getElementById(id)?.getBoundingClientRect()
         return bounds && bounds.top <= 140 && bounds.bottom > 140
@@ -55,6 +59,7 @@ function Header({ pathname = '/' }) {
           <Nav className="site-header__nav ms-md-auto" activeKey={activeSection} aria-label={t('Navegación principal')} onSelect={() => setIsExpanded(false)}>
             <Nav.Link as={InternalLink} eventKey="work" to="/#projects" aria-current={activeSection === 'work' ? 'location' : undefined}>{t('Proyectos')}</Nav.Link>
             <Nav.Link as={InternalLink} eventKey="about" to="/#about" aria-current={activeSection === 'about' ? 'location' : undefined}>{t('Sobre mí')}</Nav.Link>
+            <Nav.Link as={InternalLink} eventKey="how" to={language === 'en' ? '/how-i-work' : '/como-trabajo'} aria-current={activeSection === 'how' ? 'page' : undefined}>{language === 'en' ? 'How I work' : 'Cómo trabajo'}</Nav.Link>
             <Nav.Link as={InternalLink} eventKey="contact" to="/#contact" aria-current={activeSection === 'contact' ? 'location' : undefined}>{t('Contacto')}</Nav.Link>
             <div className="language-switcher" role="group" aria-label={t('Seleccionar idioma')}>
               <button type="button" className={language === 'es' ? 'is-active' : ''} aria-pressed={language === 'es'} onClick={() => setLanguage('es')}>ES</button>

@@ -6,6 +6,7 @@ import Projects from './components/Projects.jsx'
 import ParticleFooter from './components/ParticleFooter.jsx'
 import InternalLink from './components/InternalLink.jsx'
 import ScrollManager from './components/ScrollManager.jsx'
+import IntroCurtain from './components/IntroCurtain.jsx'
 import { useLanguage } from './i18n/LanguageContext.jsx'
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
 import { getLocationSnapshot, subscribeToNavigation } from './navigation.js'
@@ -83,6 +84,7 @@ function App() {
       ) : <main id="main-content" className="route-message"><p className="section-label">404</p><h1>{t('Esta página no existe')}</h1><p>{t('Puedes volver al inicio para explorar los proyectos.')}</p><InternalLink to="/">{t('Volver al inicio →')}</InternalLink></main>}
       </Suspense>
       <ScrollManager />
+      <IntroCurtain />
     </>
   )
 }

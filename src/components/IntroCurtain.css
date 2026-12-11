@@ -1,0 +1,60 @@
+/* Intro "cortina editorial" (ver IntroCurtain.jsx).
+   Línea de tiempo: letras 0–920 ms (13 letras, stagger 35 ms) · apertura 920–1640 ms (720 ms). */
+.intro-curtain { position: fixed; inset: 0; z-index: 1000; overflow: clip; cursor: default; }
+.intro-curtain.is-opening { pointer-events: none; }
+
+/* Paneles de tela: media pantalla cada uno. Pliegues verticales de 56 px con tonos de la paleta,
+   un degradado leve de arriba a abajo para dar volumen y una sombra interna en el borde
+   donde se tocan las dos telas. El derecho refleja los pliegues para que se lean como espejo. */
+.intro-curtain__panel { position: absolute; top: 0; bottom: 0; width: 50%; }
+.intro-curtain__panel--left {
+  left: 0;
+  background:
+    linear-gradient(to bottom, rgba(255, 254, 250, .35), rgba(23, 23, 22, .03)),
+    repeating-linear-gradient(90deg, #F8F7F3 0, #FFFEFA 16px, #F8F7F3 30px, #ECEAE4 44px, #F8F7F3 56px);
+  box-shadow: inset -18px 0 24px -16px rgba(29, 27, 22, .10);
+  transform-origin: left center;
+}
+.intro-curtain__panel--right {
+  right: 0;
+  background:
+    linear-gradient(to bottom, rgba(255, 254, 250, .35), rgba(23, 23, 22, .03)),
+    repeating-linear-gradient(270deg, #F8F7F3 0, #FFFEFA 16px, #F8F7F3 30px, #ECEAE4 44px, #F8F7F3 56px);
+  box-shadow: inset 18px 0 24px -16px rgba(29, 27, 22, .10);
+  transform-origin: right center;
+}
+/* Sombra proyectada: capa propia detrás de ambos paneles (así ningún panel sombrea al otro),
+   con el mismo movimiento que su tela. Solo aparece (opacity) durante la apertura. */
+.intro-curtain__shade { position: absolute; top: 0; bottom: 0; width: 50%; box-shadow: 0 0 40px rgba(29, 27, 22, .12); opacity: 0; }
+.intro-curtain__shade--left { left: 0; transform-origin: left center; }
+.intro-curtain__shade--right { right: 0; transform-origin: right center; }
+
+/* Una palabra por panel, pegada al centro: el corte cae en el espacio entre "Federico" y "Vélez".
+   Misma tipografía, tamaño y alto de línea en ambos paneles (centrados en vertical), así que
+   comparten línea base y en reposo se leen como una sola línea con un espacio normal (0.14em + 0.14em). */
+.intro-curtain__panel { display: flex; align-items: center; }
+.intro-curtain__panel--left { justify-content: flex-end; }
+.intro-curtain__panel--right { justify-content: flex-start; }
+
+/* Tamaño en vw: "Federico" mide ~3.68em, + 0.14em de separación ≈ 3.82em = 42 % del ancho con 11vw,
+   así que siempre cabe en su mitad (en 390 px quedan ~31 px al borde). Nunca parte en dos líneas. */
+.intro-curtain__name { margin: 0; color: var(--text-primary); font-family: var(--sans); font-size: clamp(2rem, 11vw, 8rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.05; white-space: nowrap; }
+.intro-curtain__name--left { padding-right: .14em; }
+.intro-curtain__name--right { padding-left: .14em; }
+/* Recorte por palabra (solo vertical): las letras suben desde debajo de su propia línea. */
+.intro-curtain__word { display: inline-block; padding: .08em 0 .1em; overflow: clip; vertical-align: top; }
+.intro-curtain__char { display: inline-block; animation: intro-char-in 500ms var(--ease-out) both; animation-delay: var(--delay, 0ms); }
+@keyframes intro-char-in { from { opacity: 0; transform: translateY(110%); } to { opacity: 1; transform: translateY(0); } }
+
+/* Apertura (una sola vez): cada panel se desliza a su lado y se recoge hacia su borde exterior
+   (translate + scale), con un tirón leve al arrancar (skewY en los primeros 150 ms). */
+.is-opening .intro-curtain__panel--left { animation: intro-curtain-open-left 720ms var(--ease-in-out) forwards, intro-curtain-tug-left 150ms var(--ease-in-out); }
+.is-opening .intro-curtain__panel--right { animation: intro-curtain-open-right 720ms var(--ease-in-out) forwards, intro-curtain-tug-right 150ms var(--ease-in-out); }
+.is-opening .intro-curtain__shade--left { animation: intro-curtain-open-left 720ms var(--ease-in-out) forwards, intro-curtain-tug-left 150ms var(--ease-in-out), intro-curtain-shadow 200ms var(--ease-out) forwards; }
+.is-opening .intro-curtain__shade--right { animation: intro-curtain-open-right 720ms var(--ease-in-out) forwards, intro-curtain-tug-right 150ms var(--ease-in-out), intro-curtain-shadow 200ms var(--ease-out) forwards; }
+
+@keyframes intro-curtain-open-left { to { translate: -100% 0; scale: .88 1; } }
+@keyframes intro-curtain-open-right { to { translate: 100% 0; scale: .88 1; } }
+@keyframes intro-curtain-tug-left { 50% { transform: skewY(.6deg); } }
+@keyframes intro-curtain-tug-right { 50% { transform: skewY(-.6deg); } }
+@keyframes intro-curtain-shadow { to { opacity: 1; } }

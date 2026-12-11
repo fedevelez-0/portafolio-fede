@@ -12,13 +12,16 @@ const MARKERS = [
 
 const INITIAL_VIEW = { phi: 0, theta: .23 }
 // Rotación lenta continua: al pasar cada ciudad por el frente se abre su popup.
-const ROTATION_SPEED = .1 // radianes por segundo (~1 vuelta por minuto)
+const ROTATION_SPEED = .18 // radianes por segundo (~1 vuelta cada 35 s)
 const SPOTLIGHT_DEPTH = .55 // qué tan de frente debe estar una ciudad para mostrarla
-const START_DELAY_MS = 1200
-const RESUME_AFTER_MS = 4000
+const START_DELAY_MS = 0
+// Pausa tras arrastrar o usar el teclado. Al salir del globo con el mouse el giro sigue de inmediato.
+const RESUME_AFTER_MS = 1500
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 // Radio del globo dentro del lienzo (cobe dibuja la esfera al 80 % del alto).
 const GLOBE_RADIUS = 40
+// Margen extra para la zona de hover/arrastre, en % del lado menor del lienzo.
+const GLOBE_HIT_MARGIN = 2
 
 function projectMarker([latitude, longitude], { phi, theta }) {
   const lat = latitude * Math.PI / 180
@@ -30,6 +33,22 @@ function projectMarker([latitude, longitude], { phi, theta }) {
   const screenY = Math.sin(phi) * Math.sin(theta) * x + Math.cos(theta) * y - Math.cos(phi) * Math.sin(theta) * z
   const depth = -Math.sin(phi) * Math.cos(theta) * x + Math.sin(theta) * y + Math.cos(phi) * Math.cos(theta) * z
   return { x: (screenX + 1) / 2, y: (-screenY + 1) / 2, depth, visible: depth >= 0 || screenX ** 2 + screenY ** 2 >= .64 }
+}
+
+// Mueve los marcadores directo en el DOM (sin re-render de React en cada cuadro).
+// Un popover abierto conserva su orientación para no saltar mientras se lee.
+function applyMarkerPositions(root, view) {
+  if (!root) return
+  for (const marker of MARKERS) {
+    const element = root.querySelector(`[data-marker="${marker.id}"]`)
+    if (!element) continue
+    const projection = projectMarker(marker.coordinates, view)
+    element.style.setProperty('--fallback-left', `${projection.x * 100}%`)
+    element.style.setProperty('--fallback-top', `${projection.y * 100}%`)
+    element.style.setProperty('--fallback-visible', projection.visible ? '1' : '0')
+    element.style.pointerEvents = projection.visible ? 'auto' : 'none'
+    if (!element.classList.contains('is-open')) element.classList.toggle('is-below', projection.y < .5)
+  }
 }
 
 function ExternalIcon() {
@@ -45,17 +64,21 @@ function CobeGlobe({ t }) {
   const inertiaFrame = useRef(null)
   const closeTimer = useRef(null)
   const viewRef = useRef(INITIAL_VIEW)
+  // `view` solo se sincroniza con viewRef cuando React vuelve a pintar los marcadores
+  // (cambia la ciudad de frente o se abre/cierra un popup); el giro va directo al DOM.
   const [view, setView] = useState(INITIAL_VIEW)
   const [openLocation, setOpenLocationState] = useState(null)
   // 'user' cuando la persona abre un punto; 'auto' cuando lo abre el recorrido.
   const [openSource, setOpenSource] = useState('user')
   const [tourStop, setTourStop] = useState(null)
-  const hoverRef = useRef(false)
+  const overGlobeRef = useRef(false)
+  const [isOverGlobe, setIsOverGlobe] = useState(false)
   const focusRef = useRef(false)
   const lastInteractionRef = useRef(0)
   const setOpenLocation = (value, source = 'user') => {
     setOpenSource(source)
     setOpenLocationState(value)
+    setView(viewRef.current)
   }
   // event.timeStamp usa el mismo reloj que requestAnimationFrame.
   const markInteraction = event => { lastInteractionRef.current = event.timeStamp }
@@ -72,8 +95,30 @@ function CobeGlobe({ t }) {
     cancelAnimationFrame(drawFrame.current)
     drawFrame.current = requestAnimationFrame(() => {
       globeRef.current?.update({ phi: viewRef.current.phi, theta: viewRef.current.theta })
-      setView(viewRef.current)
+      applyMarkerPositions(rootRef.current, viewRef.current)
     })
+  }
+
+  // ¿El puntero está sobre la esfera (o un marcador/popup) y no solo sobre el cuadrado del lienzo?
+  const isInsideGlobe = event => {
+    if (event.target.closest?.('.cobe-globe__marker')) return true
+    const rect = canvasRef.current?.getBoundingClientRect()
+    if (!rect?.width || !rect.height) return false
+    const radius = Math.min(rect.width, rect.height) * (GLOBE_RADIUS + GLOBE_HIT_MARGIN) / 100
+    const dx = event.clientX - (rect.left + rect.width / 2)
+    const dy = event.clientY - (rect.top + rect.height / 2)
+    return dx * dx + dy * dy <= radius * radius
+  }
+
+  const setOverGlobe = over => {
+    if (over === overGlobeRef.current) return
+    overGlobeRef.current = over
+    setIsOverGlobe(over)
+  }
+
+  const updateHover = event => {
+    if (event.pointerType === 'touch' || status !== 'ready' || dragRef.current?.moved) return
+    setOverGlobe(isInsideGlobe(event))
   }
 
   const cancelScheduledClose = () => {
@@ -165,7 +210,8 @@ function CobeGlobe({ t }) {
 
   // Bucle de animación: redibuja cuando carga el mapa (cobe no lo hace solo) y gira lento.
   // La ciudad que queda de frente abre su popup; al alejarse se cierra y se abre la siguiente.
-  // Se pausa con hover, arrastre, foco de teclado o fuera de pantalla.
+  // Se pausa con el mouse sobre la esfera, arrastre, foco de teclado o fuera de pantalla.
+  // Cada cuadro mueve los marcadores por DOM; React solo se entera cuando cambia la ciudad de frente.
   useEffect(() => {
     if (status !== 'ready') return undefined
     const root = rootRef.current
@@ -174,16 +220,22 @@ function CobeGlobe({ t }) {
     let isVisible = true
     let warmupFrames = 90
     let spotlight = null
-    let lastTime = performance.now()
-    const startAt = lastTime + START_DELAY_MS
+    // Se fijan en el primer cuadro con el reloj de requestAnimationFrame.
+    let lastTime = null
+    let startAt = null
 
     const observer = new IntersectionObserver(([entry]) => { isVisible = entry.isIntersecting })
     observer.observe(root)
 
-    const isPaused = now => hoverRef.current || focusRef.current || dragRef.current || now - lastInteractionRef.current < RESUME_AFTER_MS
+    const isPaused = now => overGlobeRef.current || focusRef.current || dragRef.current || now - lastInteractionRef.current < RESUME_AFTER_MS
 
     const tick = now => {
       frame = requestAnimationFrame(tick)
+      if (lastTime === null) {
+        lastTime = now
+        startAt = now + START_DELAY_MS
+      }
+      // Tiempo real entre cuadros: la velocidad no depende de los FPS.
       const elapsed = Math.min(64, now - lastTime)
       lastTime = now
       if (!isVisible || document.hidden) return
@@ -196,7 +248,7 @@ function CobeGlobe({ t }) {
       const nextView = { phi: viewRef.current.phi + ROTATION_SPEED * elapsed / 1000, theta: viewRef.current.theta }
       viewRef.current = nextView
       globeRef.current?.update({ phi: nextView.phi })
-      setView(nextView)
+      applyMarkerPositions(root, nextView)
 
       const front = MARKERS
         .map(marker => ({ id: marker.id, depth: projectMarker(marker.coordinates, nextView).depth }))
@@ -240,7 +292,7 @@ function CobeGlobe({ t }) {
   }, [])
 
   const startDrag = event => {
-    if (status !== 'ready') return
+    if (status !== 'ready' || !isInsideGlobe(event)) return
     markInteraction(event)
     if (event.button !== undefined && event.button !== 0) return
     cancelAnimationFrame(inertiaFrame.current)
@@ -276,6 +328,7 @@ function CobeGlobe({ t }) {
     if (!drag) return
     if (event.currentTarget.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
     dragRef.current = null
+    if (drag.moved) markInteraction(event)
     if (!drag.moved || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const travel = { phi: clamp(drag.velocity.x * .45, -.12, .12), theta: clamp(drag.velocity.y * .3, -.08, .08) }
     const start = viewRef.current
@@ -309,13 +362,15 @@ function CobeGlobe({ t }) {
   const renderMarker = (marker, markerStyle, extraClass = '') => {
     const isOpen = openLocation === marker.id
     const isAuto = isOpen && openSource === 'auto'
-    return <div key={marker.id} className={`cobe-globe__marker${extraClass}${isOpen ? ' is-open' : ''}${tourStop === marker.id ? ' is-current' : ''}`} style={markerStyle} onPointerEnter={() => { cancelScheduledClose(); setOpenLocation(marker.id) }} onPointerLeave={scheduleClose} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) scheduleClose() }}>
+    // En la mitad superior del globo el popup se abre hacia abajo para que no lo tape el header.
+    const isBelow = marker.projection.y < .5
+    return <div key={marker.id} data-marker={extraClass ? undefined : marker.id} className={`cobe-globe__marker${extraClass}${isOpen ? ' is-open' : ''}${isBelow ? ' is-below' : ''}${tourStop === marker.id ? ' is-current' : ''}`} style={markerStyle} onPointerEnter={() => { cancelScheduledClose(); setOpenLocation(marker.id) }} onPointerLeave={scheduleClose} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) scheduleClose() }}>
       <button type="button" className="cobe-globe__hitbox" aria-label={`${t('Ver empresas en')} ${t(marker.label)}`} aria-expanded={isOpen} onFocus={() => { cancelScheduledClose(); setOpenLocation(marker.id) }} onClick={event => toggleMarker(event, marker.id)}><span className="cobe-globe__dot" /></button>
       {isOpen && <div className="cobe-globe__popover" role={isAuto ? 'group' : 'dialog'} aria-label={`${t('Empresas en')} ${t(marker.label)}`} onPointerEnter={cancelScheduledClose} onPointerLeave={scheduleClose}><p>{t(marker.label)}</p>{marker.companies.map(company => <a key={company.name} href={company.url} target="_blank" rel="noopener noreferrer" onClick={closePopover}>{company.name}<ExternalIcon /></a>)}</div>}
     </div>
   }
 
-  return <div ref={rootRef} className={`cobe-globe${status === 'ready' ? ' is-ready' : ''}${status === 'fallback' ? ' is-static' : ''}`} aria-busy={status === 'loading'} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag} onPointerEnter={event => { if (event.pointerType === 'mouse') hoverRef.current = true }} onPointerLeave={event => { if (event.pointerType === 'mouse') { hoverRef.current = false; markInteraction(event); finishDrag(event) } }} onFocus={() => { focusRef.current = true }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { focusRef.current = false; markInteraction(event) } }} onKeyDown={moveWithKeyboard}>
+  return <div ref={rootRef} className={`cobe-globe${status === 'ready' ? ' is-ready' : ''}${status === 'fallback' ? ' is-static' : ''}${isOverGlobe ? ' is-over-globe' : ''}`} aria-busy={status === 'loading'} onPointerDown={startDrag} onPointerMove={event => { updateHover(event); moveDrag(event) }} onPointerUp={finishDrag} onPointerCancel={finishDrag} onPointerLeave={event => { if (event.pointerType !== 'touch') { setOverGlobe(false); finishDrag(event) } }} onFocus={event => { if (event.target.matches?.(':focus-visible')) focusRef.current = true }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget) && focusRef.current) { focusRef.current = false; markInteraction(event) } }} onKeyDown={moveWithKeyboard}>
     <canvas ref={canvasRef} className="cobe-globe__canvas" aria-label={t('Globo con ubicaciones de experiencia profesional')} aria-description={t('Arrastra para rotar')} tabIndex={status === 'fallback' ? -1 : 0} hidden={status === 'fallback'} />
     {status === 'loading' && <p className="cobe-globe__status" role="status">{t('Cargando globo interactivo')}</p>}
     {status === 'ready' && projectedMarkers.map(marker => {
